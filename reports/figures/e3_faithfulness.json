@@ -1,0 +1,15 @@
+{
+  "faithfulness_advantage": 0.0732,
+  "n_rows": 80,
+  "random_k_ci": [
+    0.0446,
+    0.0858
+  ],
+  "random_k_mean_abs_delta": 0.0632,
+  "top_k": 5,
+  "top_k_ci": [
+    0.1003,
+    0.1749
+  ],
+  "top_k_mean_abs_delta": 0.1364
+}
