@@ -85,6 +85,8 @@ export interface DecisionReport {
   review_status?: 'pending' | 'completed';
   inputs: Record<string, FieldValue>;
   reasons: ReasonFactor[];
+  recourse_status?: 'feasible' | 'low_warranty' | 'no_feasible_path';
+  recourse_reason_keys?: Array<{ key: string; params?: Record<string, string | number> }>;
   recourse_paths: RecoursePath[];
   lender_detail?: {
     bundle_hash: string;

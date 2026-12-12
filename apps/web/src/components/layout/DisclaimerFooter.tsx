@@ -21,7 +21,7 @@ export function DisclaimerFooter() {
   const calibratedAt = provenanceValue(import.meta.env.VITE_CALIBRATED_AT);
 
   return (
-    <footer className="border-t border-line bg-chrome text-paper">
+    <footer className="border-t border-chrome-border bg-chrome text-on-chrome">
       <div className="mx-auto grid max-w-[var(--cp-container-max)] gap-8 px-[var(--cp-space-gutter)] py-10 md:grid-cols-2">
         <div className="space-y-3">
           <Wordmark tone="dark" size="standard" />

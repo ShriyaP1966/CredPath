@@ -71,7 +71,7 @@ export function DataChart({
             </div>
             <div className="h-2.5 w-full overflow-hidden rounded-pill bg-chart-track">
               <div
-                className={`h-full rounded-pill ${row.barClass}`}
+                className={`h-full rounded-pill transition-[width] duration-300 ease-out motion-reduce:transition-none ${row.barClass}`}
                 style={{ width: `${row.widthPercent}%` }}
               />
             </div>

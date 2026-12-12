@@ -16,7 +16,10 @@
   --cp-color-canvas: #f5f8f6;
   --cp-color-surface: #ffffff;
   --cp-color-surface-subtle: #eef3f1;
+  --cp-color-surface-recessed: #eef3f1;
   --cp-color-chrome: #0b2530;
+  --cp-color-chrome-border: #193744;
+  --cp-color-chrome-active: #163a49;
   --cp-color-on-chrome: #f5f8f6;
   --cp-color-ink: #0b2530;
   --cp-color-ink-muted: #3f5760;
@@ -36,6 +39,7 @@
   --cp-color-mint-soft: #edf9f5;
   --cp-color-disclaimer: #e8f4f0;
   --cp-color-amber: #e8a33d;
+  --cp-color-on-amber: #0b2530;
 
   /* Lines */
   --cp-color-line: #d5e0dc;
@@ -114,6 +118,7 @@
 
   /* Elevation */
   --cp-shadow-card: 0 1px 2px rgb(11 37 48 / 0.05), 0 6px 18px rgb(11 37 48 / 0.04);
+  --cp-card-top-highlight: none;
 
   /* Focus and layout */
   --cp-focus-width: 2px;
@@ -125,7 +130,10 @@
 
   /* Motion */
   --cp-duration-fast: 120ms;
+  --cp-duration-ui: 150ms;
   --cp-duration-base: 200ms;
+  --cp-duration-meter: 300ms;
+  --cp-ease-out: cubic-bezier(0, 0, 0.2, 1);
 }
 
 /* Devanagari and Odia matras need a little extra room at 200% zoom. */
@@ -134,68 +142,136 @@
   --cp-line-height-base: 1.65;
 }
 
-/* Dark theme adapted from Option A Ledger Teal.
+/* Dark theme: Obsidian + Ledger Teal & Amber.
    Every text/background and border/surface pair is verified in tokens.test.ts. */
 :root[data-theme='dark'],
 .dark {
   color-scheme: dark;
 
   /* Surfaces and text */
-  --cp-color-canvas: #08171e;
-  --cp-color-surface: #0e242e;
-  --cp-color-surface-subtle: #14313d;
-  --cp-color-chrome: #061218;
-  --cp-color-on-chrome: #f5f8f6;
-  --cp-color-ink: #ecf4f1;
-  --cp-color-ink-muted: #b5c9c3;
-  --cp-color-ink-subtle: #94ada6;
-  --cp-color-on-ink: #08171e;
-  --cp-color-on-mint: #0b2530;
+  --cp-color-canvas: #0b0f12;
+  --cp-color-surface: #131a1f;
+  --cp-color-surface-subtle: #1a232a;
+  --cp-color-surface-recessed: #0e1418;
+  --cp-color-chrome: #070a0d;
+  --cp-color-chrome-border: #1d2830;
+  --cp-color-chrome-active: #1f2b33;
+  --cp-color-on-chrome: #f2f6f8;
+  --cp-color-ink: #f2f6f8;
+  --cp-color-ink-muted: #9fb0ba;
+  --cp-color-ink-subtle: #8fa3af;
+  --cp-color-on-ink: #0b0f12;
+  --cp-color-on-mint: #041b1e;
 
   /* Brand and interaction */
-  --cp-color-brand: #2dd4bf;
-  --cp-color-brand-strong: #5eead4;
-  --cp-color-on-brand: #061e1c;
-  --cp-color-focus: #5eead4;
+  --cp-color-brand: #14b8a6;
+  --cp-color-brand-strong: #2dd4bf;
+  --cp-color-on-brand: #041b1e;
+  --cp-color-focus: #2dd4bf;
 
   /* Ledger accents */
-  --cp-color-paper: #f5f8f6;
+  --cp-color-paper: #f2f6f8;
   --cp-color-mint: #cdefe6;
-  --cp-color-mint-soft: #123338;
-  --cp-color-disclaimer: #102a34;
-  --cp-color-amber: #f5b951;
+  --cp-color-mint-soft: #102a2e;
+  --cp-color-disclaimer: #102429;
+  --cp-color-amber: #f5b041;
+  --cp-color-on-amber: #0b0f12;
 
   /* Lines */
-  --cp-color-line: #1f3b47;
-  --cp-color-line-strong: #6b8f9c;
+  --cp-color-line: #26333d;
+  --cp-color-line-strong: #576e7e;
 
   /* Charts */
-  --cp-color-chart-positive: #2dd4bf;
+  --cp-color-chart-positive: #14b8a6;
   --cp-color-chart-negative: #f87171;
-  --cp-color-chart-neutral: #94ada6;
-  --cp-color-chart-track: #1f3b47;
+  --cp-color-chart-neutral: #9fb0ba;
+  --cp-color-chart-track: #1a232a;
 
   /* Status ladder */
   --cp-status-approved-fg: #a7f3d0;
-  --cp-status-approved-bg: #0f3325;
+  --cp-status-approved-bg: #0f2d22;
   --cp-status-approved-border: #34d399;
 
   --cp-status-approved-verified-fg: #99f6e4;
-  --cp-status-approved-verified-bg: #10343a;
-  --cp-status-approved-verified-border: #2dd4bf;
+  --cp-status-approved-verified-bg: #0d2c30;
+  --cp-status-approved-verified-border: #14b8a6;
 
   --cp-status-review-fg: #fde68a;
-  --cp-status-review-bg: #38280b;
-  --cp-status-review-border: #f59e0b;
+  --cp-status-review-bg: #332409;
+  --cp-status-review-border: #f5b041;
 
   --cp-status-rejected-with-path-fg: #fecaca;
-  --cp-status-rejected-with-path-bg: #3d1515;
+  --cp-status-rejected-with-path-bg: #381414;
   --cp-status-rejected-with-path-border: #f87171;
 
   --cp-status-rejected-no-path-fg: #cbd5e1;
-  --cp-status-rejected-no-path-bg: #1e293b;
+  --cp-status-rejected-no-path-bg: #1c252e;
   --cp-status-rejected-no-path-border: #64748b;
 
   /* Elevation */
-  --cp-shadow-card: 0 1px 2px rgb(0 0 0 / 0.35), 0 6px 18px rgb(0 0 0 / 0.25);
+  --cp-shadow-card: 0 1px 2px rgb(0 0 0 / 0.4), 0 6px 18px rgb(0 0 0 / 0.25);
+  --cp-card-top-highlight: inset 0 1px 0 rgb(255 255 255 / 0.05);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    color-scheme: dark;
+
+    --cp-color-canvas: #0b0f12;
+    --cp-color-surface: #131a1f;
+    --cp-color-surface-subtle: #1a232a;
+    --cp-color-surface-recessed: #0e1418;
+    --cp-color-chrome: #070a0d;
+    --cp-color-chrome-border: #1d2830;
+    --cp-color-chrome-active: #1f2b33;
+    --cp-color-on-chrome: #f2f6f8;
+    --cp-color-ink: #f2f6f8;
+    --cp-color-ink-muted: #9fb0ba;
+    --cp-color-ink-subtle: #8fa3af;
+    --cp-color-on-ink: #0b0f12;
+    --cp-color-on-mint: #041b1e;
+
+    --cp-color-brand: #14b8a6;
+    --cp-color-brand-strong: #2dd4bf;
+    --cp-color-on-brand: #041b1e;
+    --cp-color-focus: #2dd4bf;
+
+    --cp-color-paper: #f2f6f8;
+    --cp-color-mint: #cdefe6;
+    --cp-color-mint-soft: #102a2e;
+    --cp-color-disclaimer: #102429;
+    --cp-color-amber: #f5b041;
+    --cp-color-on-amber: #0b0f12;
+
+    --cp-color-line: #26333d;
+    --cp-color-line-strong: #576e7e;
+
+    --cp-color-chart-positive: #14b8a6;
+    --cp-color-chart-negative: #f87171;
+    --cp-color-chart-neutral: #9fb0ba;
+    --cp-color-chart-track: #1a232a;
+
+    --cp-status-approved-fg: #a7f3d0;
+    --cp-status-approved-bg: #0f2d22;
+    --cp-status-approved-border: #34d399;
+
+    --cp-status-approved-verified-fg: #99f6e4;
+    --cp-status-approved-verified-bg: #0d2c30;
+    --cp-status-approved-verified-border: #14b8a6;
+
+    --cp-status-review-fg: #fde68a;
+    --cp-status-review-bg: #332409;
+    --cp-status-review-border: #f5b041;
+
+    --cp-status-rejected-with-path-fg: #fecaca;
+    --cp-status-rejected-with-path-bg: #381414;
+    --cp-status-rejected-with-path-border: #f87171;
+
+    --cp-status-rejected-no-path-fg: #cbd5e1;
+    --cp-status-rejected-no-path-bg: #1c252e;
+    --cp-status-rejected-no-path-border: #64748b;
+
+    --cp-shadow-card: 0 1px 2px rgb(0 0 0 / 0.4), 0 6px 18px rgb(0 0 0 / 0.25);
+    --cp-card-top-highlight: inset 0 1px 0 rgb(255 255 255 / 0.05);
+  }
 }

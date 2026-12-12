@@ -75,7 +75,8 @@
       "pathCount": "{{count}} realistic next step(s) found.",
       "viewReport": "Open full sample report",
       "pathTitle": "Path preview",
-      "warranty": "Recourse warranty: {{percent}}%",
+      "warranty": "Recourse warranty: {{percent}}% (95% CI: {{low}}–{{high}}%)",
+      "warrantyPending": "Recourse warranty: pending interval",
       "sampleDisclaimer": "Sample applicant only. Not a real lending decision.",
       "stepArrow": "→"
     },
@@ -254,12 +255,13 @@
     "warranty": {
       "title": "Recourse warranty",
       "headline": "Recourse warranty: {{percent}}% (95% CI: {{low}}–{{high}}%)",
-      "headlineShort": "Recourse warranty: {{percent}}%",
-      "explainer": "How often this path still works if the model is updated or inputs are slightly off. Not a guarantee.",
+      "headlineShort": "Recourse warranty: pending interval",
+      "explainer": "Estimated robustness under an assumed noise model: how often this path still works if the model is retrained or inputs vary under our assumed measurement noise. Real measurement error may differ. This is an estimate with a confidence interval, not a guarantee.",
       "pending": "Checking how reliable this path is...",
       "stable": "Reliability gate: reasoning stable",
       "verifying": "Reliability gate: held while reasoning is checked",
       "unavailable": "Reliability gate: not available for this path",
+      "lowTargetFallback": "No path reaches the minimum warranty target; showing the strongest available option below.",
       "noPath": "No path was found, so there is no warranty to show. A human review is still available.",
       "perPath": "{{steps}} step(s) over about {{months}} month(s)."
     },
@@ -276,26 +278,32 @@
   "warranty": {
     "infoTrigger": "What is this?",
     "popoverLabel": "Warranty explanation",
-    "rangeLabel": "Checked range: {{low}}% to {{high}}%.",
+    "rangeLabel": "Checked range (95% CI): {{low}}% to {{high}}%.",
+    "rangeLabelPending": "Confidence interval is pending.",
+    "descriptionPending": "Estimated robustness under an assumed noise model is still computing its confidence interval. Real measurement error may differ; this is an estimate, not a guarantee.",
     "high": {
-      "label": "Strong warranty ({{percent}}%)",
+      "label": "Strong warranty ({{percent}}%, 95% CI: {{low}}–{{high}}%)",
+      "labelPending": "Strong warranty (pending interval)",
       "title": "Strong warranty",
-      "description": "This step worked in {{percent}}% of our model update checks. It is likely to remain reliable."
+      "description": "Estimated robustness under an assumed noise model: this step held up in {{percent}}% (95% CI: {{low}}–{{high}}%) of checks. Real measurement error may differ; this is an estimate, not a guarantee."
     },
     "medium": {
-      "label": "Moderate warranty ({{percent}}%)",
+      "label": "Moderate warranty ({{percent}}%, 95% CI: {{low}}–{{high}}%)",
+      "labelPending": "Moderate warranty (pending interval)",
       "title": "Moderate warranty",
-      "description": "This step worked in {{percent}}% of model update checks. Rules can shift, so check again before acting."
+      "description": "Estimated robustness under an assumed noise model: this step held up in {{percent}}% (95% CI: {{low}}–{{high}}%) of checks. Real measurement error may differ; this is an estimate, not a guarantee."
     },
     "low": {
-      "label": "Low warranty ({{percent}}%)",
+      "label": "Low warranty ({{percent}}%, 95% CI: {{low}}–{{high}}%)",
+      "labelPending": "Low warranty (pending interval)",
       "title": "Low warranty",
-      "description": "This step only held up in {{percent}}% of model update checks. A human review is recommended."
+      "description": "Estimated robustness under an assumed noise model: this step only held up in {{percent}}% (95% CI: {{low}}–{{high}}%) of checks. Real measurement error may differ; this is an estimate, not a guarantee, and human review is recommended."
     },
     "none": {
-      "label": "No warranty ({{percent}}%)",
+      "label": "No warranty ({{percent}}%, 95% CI: {{low}}–{{high}}%)",
+      "labelPending": "No warranty (pending interval)",
       "title": "No warranty",
-      "description": "This step did not hold up reliably ({{percent}}%) when tested against updated models."
+      "description": "Estimated robustness under an assumed noise model: this step did not hold up reliably ({{percent}}%, 95% CI: {{low}}–{{high}}%). Real measurement error may differ; this is an estimate, not a guarantee."
     }
   },
   "chart": {

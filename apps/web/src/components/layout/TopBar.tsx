@@ -1,4 +1,4 @@
-import { useEffect, useId, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { SURFACE_ROUTES } from '../../config/navigation';
@@ -7,9 +7,10 @@ import { LanguageSwitcher } from './LanguageSwitcher';
 import { ThemeToggle } from './ThemeToggle';
 
 const NAV_LINK_BASE =
-  'inline-flex min-h-11 items-center rounded-pill px-3 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mint';
-const NAV_LINK_ACTIVE = 'bg-mint text-on-mint';
-const NAV_LINK_IDLE = 'text-paper/80 hover:bg-white/10 hover:text-paper';
+  'inline-flex min-h-11 items-center border-b-2 px-3 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus';
+const NAV_LINK_ACTIVE = 'border-brand text-on-chrome font-semibold';
+const NAV_LINK_IDLE =
+  'border-transparent text-on-chrome/80 hover:border-chrome-border hover:text-on-chrome';
 
 function useActiveRoute() {
   const { pathname } = useLocation();
@@ -25,6 +26,7 @@ export function TopBar() {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const drawerId = useId();
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
   const isActive = useActiveRoute();
   const { pathname, search } = useLocation();
 
@@ -32,8 +34,22 @@ export function TopBar() {
     setOpen(false);
   }, [pathname, search]);
 
+  useEffect(() => {
+    if (!open) {
+      return;
+    }
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setOpen(false);
+        menuButtonRef.current?.focus();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [open]);
+
   return (
-    <header className="border-b border-line bg-chrome text-paper">
+    <header className="border-b border-chrome-border bg-chrome text-on-chrome">
       <div className="mx-auto flex min-h-[var(--cp-topbar-height)] w-full max-w-[var(--cp-container-max)] flex-wrap items-center gap-x-3 gap-y-2 px-[var(--cp-space-gutter)] py-2">
         <Link
           to="/"
@@ -79,7 +95,7 @@ export function TopBar() {
         <div className="ms-auto flex items-center gap-2">
           <Link
             to="/demo"
-            className="hidden min-h-11 items-center rounded-pill bg-mint px-4 text-sm font-semibold text-on-mint transition-colors hover:bg-paper focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mint sm:inline-flex"
+            className="hidden min-h-11 items-center rounded-pill bg-brand px-4 text-sm font-semibold text-on-brand transition-colors hover:bg-brand-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus sm:inline-flex"
           >
             {t('shell.tryDemo')}
           </Link>
@@ -90,6 +106,7 @@ export function TopBar() {
             <ThemeToggle />
           </div>
           <button
+            ref={menuButtonRef}
             type="button"
             aria-expanded={open}
             aria-controls={drawerId}
@@ -109,7 +126,10 @@ export function TopBar() {
         </div>
 
         {open ? (
-          <div id={drawerId} className="basis-full border-t border-white/10 pb-3 pt-3 md:hidden">
+          <div
+            id={drawerId}
+            className="cp-enter motion-reduce:animate-none basis-full border-t border-white/10 pb-3 pt-3 md:hidden"
+          >
             <nav aria-label={t('shell.nav.mobileLabel')}>
               <ul className="grid grid-cols-2 gap-1">
                 <li>
@@ -141,7 +161,7 @@ export function TopBar() {
             <div className="mt-3 flex flex-wrap items-center gap-2">
               <Link
                 to="/demo"
-                className="inline-flex min-h-11 flex-1 items-center justify-center rounded-pill bg-mint px-4 text-sm font-semibold text-on-mint focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mint"
+                className="inline-flex min-h-11 flex-1 items-center justify-center rounded-pill bg-brand px-4 text-sm font-semibold text-on-brand transition-colors hover:bg-brand-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
               >
                 {t('shell.tryDemo')}
               </Link>

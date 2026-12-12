@@ -144,4 +144,21 @@ describe('application shell', () => {
 
     expect(document.documentElement.getAttribute('data-theme')).toBe('dark');
   });
+
+  it('closes the mobile navigation drawer on Escape and returns focus to the menu button', async () => {
+    const user = userEvent.setup();
+    renderApp();
+
+    const menuButton = screen.getByRole('button', { name: 'Open navigation menu' });
+    expect(menuButton).toHaveAttribute('aria-expanded', 'false');
+
+    await user.click(menuButton);
+    expect(menuButton).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByRole('navigation', { name: 'Mobile navigation' })).toBeInTheDocument();
+
+    await user.keyboard('{Escape}');
+    expect(menuButton).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.queryByRole('navigation', { name: 'Mobile navigation' })).not.toBeInTheDocument();
+    expect(menuButton).toHaveFocus();
+  });
 });

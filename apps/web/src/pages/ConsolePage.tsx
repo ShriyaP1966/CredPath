@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { credPathApi } from '../api/client';
 import { CREDPATH_STATUSES, type CredPathStatus } from '../domain/status';
 import { StatusBadge } from '../components/status/StatusBadge';
+import { LoadingSkeleton } from '../components/ui/LoadingSkeleton';
 import { ScrollableTable } from '../components/ui/ScrollableTable';
 
 const CONSOLE_VIEWS = ['queue', 'all', 'fairness', 'audit', 'model'] as const;
@@ -240,7 +241,7 @@ export default function ConsolePage() {
             </div>
 
             {decisionsQuery.isLoading ? (
-              <p className="text-sm text-ink-muted">{t('common.loading')}</p>
+              <LoadingSkeleton lines={4} />
             ) : decisionsQuery.isError ? (
               <div role="alert" className="space-y-2 rounded-md border border-line bg-surface p-4">
                 <p className="text-sm text-status-rejected-no-path-fg">
@@ -333,7 +334,7 @@ export default function ConsolePage() {
               </div>
 
               {detailQuery.isLoading ? (
-                <p className="text-sm text-ink-muted">{t('common.loading')}</p>
+                <LoadingSkeleton lines={3} cards={2} />
               ) : detail?.lender_detail ? (
                 <div className="space-y-4">
                   <dl className="grid gap-3 rounded-md border border-line bg-canvas p-4 text-sm sm:grid-cols-2 lg:grid-cols-4">
@@ -501,7 +502,7 @@ export default function ConsolePage() {
             {t('console.fairness.title')}
           </h2>
           {fairnessQuery.isLoading ? (
-            <p className="text-sm text-ink-muted">{t('common.loading')}</p>
+            <LoadingSkeleton lines={4} />
           ) : fairnessQuery.isError ? (
             <div role="alert" className="space-y-2 rounded-md border border-line bg-canvas p-4">
               <p className="text-sm text-status-rejected-no-path-fg">
@@ -581,7 +582,7 @@ export default function ConsolePage() {
           </h2>
           <p className="text-sm text-ink-muted">{t('console.model.body')}</p>
           {decisionsQuery.isLoading || detailQuery.isLoading ? (
-            <p className="text-sm text-ink-muted">{t('common.loading')}</p>
+            <LoadingSkeleton lines={3} />
           ) : decisionsQuery.isError || detailQuery.isError ? (
             <div role="alert" className="space-y-2 rounded-md border border-line bg-canvas p-4">
               <p className="text-sm text-status-rejected-no-path-fg">

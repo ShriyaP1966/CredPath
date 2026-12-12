@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { credPathApi } from '../api/client';
 import { StatusBadge } from '../components/status/StatusBadge';
+import { LoadingSkeleton } from '../components/ui/LoadingSkeleton';
 
 export default function DemoPage() {
   const { t } = useTranslation();
@@ -59,7 +60,7 @@ export default function DemoPage() {
         </div>
 
         {samplesQuery.isLoading ? (
-          <p className="mt-4 text-sm text-ink-muted">{t('common.loading')}</p>
+          <LoadingSkeleton lines={2} cards={2} className="mt-4" />
         ) : samplesQuery.isError ? (
           <div role="alert" className="mt-4 space-y-3">
             <p className="text-sm text-ink-muted">{t('demo.samples.error')}</p>

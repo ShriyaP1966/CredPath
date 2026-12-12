@@ -27,7 +27,7 @@ export function StatusBadge({ status }: StatusBadgeProps) {
 
   return (
     <span
-      className={`inline-flex items-center gap-2 rounded-pill border px-3 py-1 text-sm font-medium ${STATUS_CLASSES[status]}`}
+      className={`inline-flex items-center gap-2 rounded-pill border px-3 py-1 text-sm font-medium transition-[background-color,border-color,color] duration-200 ease-out ${STATUS_CLASSES[status]}`}
     >
       <Icon />
       <span>{t(`status.${status}.label`)}</span>

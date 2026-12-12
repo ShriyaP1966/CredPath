@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { credPathApi } from '../api/client';
 import { Accordion } from '../components/ui/Accordion';
 import { DataChart, type DataChartRow } from '../components/ui/DataChart';
+import { LoadingSkeleton } from '../components/ui/LoadingSkeleton';
 
 export default function EvidencePage() {
   const { t } = useTranslation();
@@ -42,7 +43,7 @@ export default function EvidencePage() {
       </header>
 
       {evidenceQuery.isLoading ? (
-        <p className="text-sm text-ink-muted">{t('common.loading')}</p>
+        <LoadingSkeleton lines={3} cards={2} />
       ) : evidenceQuery.isError ? (
         <div role="alert" className="space-y-3 rounded-md border border-line bg-surface p-4">
           <p className="text-sm text-status-rejected-no-path-fg">{t('evidence.error')}</p>
