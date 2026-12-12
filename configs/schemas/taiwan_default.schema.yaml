@@ -1,0 +1,197 @@
+dataset_id: taiwan_default
+target:
+  column: default_payment_next_month
+  positive_label: 1
+features:
+  - name: ID
+    label_key: feature.ID.label
+    type: numeric
+    role: id
+    mutability: immutable
+    bounds: {min: 1, max: 1000000}
+
+  - name: SEX
+    label_key: feature.SEX.label
+    type: categorical
+    role: protected
+    mutability: immutable
+    categories: [1, 2]
+
+  - name: EDUCATION
+    label_key: feature.EDUCATION.label
+    type: categorical
+    role: protected
+    mutability: immutable
+    categories: [0, 1, 2, 3, 4, 5, 6]
+
+  - name: MARRIAGE
+    label_key: feature.MARRIAGE.label
+    type: categorical
+    role: protected
+    mutability: immutable
+    categories: [0, 1, 2, 3]
+
+  - name: AGE
+    label_key: feature.AGE.label
+    type: numeric
+    role: protected
+    mutability: immutable
+    bounds: {min: 18, max: 100}
+
+  - name: LIMIT_BAL
+    label_key: feature.LIMIT_BAL.label
+    type: numeric
+    role: feature
+    mutability: immutable
+    bounds: {min: 10000, max: 1000000}
+
+  - name: PAY_0
+    label_key: feature.PAY_0.label
+    type: numeric
+    role: feature
+    mutability: time_gated
+    direction: decrease_only
+    bounds: {min: -2, max: 9}
+    step: 1
+    cost_weight: 1.5
+    lead_time_months: 3
+    measurement_noise: {kind: absolute, value: 0.0}
+
+  - name: PAY_2
+    label_key: feature.PAY_2.label
+    type: numeric
+    role: feature
+    mutability: immutable
+    bounds: {min: -2, max: 9}
+
+  - name: PAY_3
+    label_key: feature.PAY_3.label
+    type: numeric
+    role: feature
+    mutability: immutable
+    bounds: {min: -2, max: 9}
+
+  - name: PAY_4
+    label_key: feature.PAY_4.label
+    type: numeric
+    role: feature
+    mutability: immutable
+    bounds: {min: -2, max: 9}
+
+  - name: PAY_5
+    label_key: feature.PAY_5.label
+    type: numeric
+    role: feature
+    mutability: immutable
+    bounds: {min: -2, max: 9}
+
+  - name: PAY_6
+    label_key: feature.PAY_6.label
+    type: numeric
+    role: feature
+    mutability: immutable
+    bounds: {min: -2, max: 9}
+
+  - name: BILL_AMT1
+    label_key: feature.BILL_AMT1.label
+    type: numeric
+    role: feature
+    mutability: mutable
+    direction: decrease_only
+    bounds: {min: -500000, max: 2000000}
+    step: 5000
+    cost_weight: 1.0
+    lead_time_months: 0
+    measurement_noise: {kind: relative, value: 0.05}
+
+  - name: BILL_AMT2
+    label_key: feature.BILL_AMT2.label
+    type: numeric
+    role: feature
+    mutability: immutable
+    bounds: {min: -500000, max: 2000000}
+
+  - name: BILL_AMT3
+    label_key: feature.BILL_AMT3.label
+    type: numeric
+    role: feature
+    mutability: immutable
+    bounds: {min: -500000, max: 2000000}
+
+  - name: BILL_AMT4
+    label_key: feature.BILL_AMT4.label
+    type: numeric
+    role: feature
+    mutability: immutable
+    bounds: {min: -500000, max: 2000000}
+
+  - name: BILL_AMT5
+    label_key: feature.BILL_AMT5.label
+    type: numeric
+    role: feature
+    mutability: immutable
+    bounds: {min: -500000, max: 2000000}
+
+  - name: BILL_AMT6
+    label_key: feature.BILL_AMT6.label
+    type: numeric
+    role: feature
+    mutability: immutable
+    bounds: {min: -500000, max: 2000000}
+
+  - name: PAY_AMT1
+    label_key: feature.PAY_AMT1.label
+    type: numeric
+    role: feature
+    mutability: mutable
+    direction: increase_only
+    bounds: {min: 0, max: 2000000}
+    step: 1000
+    cost_weight: 0.8
+    lead_time_months: 0
+    measurement_noise: {kind: relative, value: 0.05}
+
+  - name: PAY_AMT2
+    label_key: feature.PAY_AMT2.label
+    type: numeric
+    role: feature
+    mutability: immutable
+    bounds: {min: 0, max: 2000000}
+
+  - name: PAY_AMT3
+    label_key: feature.PAY_AMT3.label
+    type: numeric
+    role: feature
+    mutability: immutable
+    bounds: {min: 0, max: 2000000}
+
+  - name: PAY_AMT4
+    label_key: feature.PAY_AMT4.label
+    type: numeric
+    role: feature
+    mutability: immutable
+    bounds: {min: 0, max: 2000000}
+
+  - name: PAY_AMT5
+    label_key: feature.PAY_AMT5.label
+    type: numeric
+    role: feature
+    mutability: immutable
+    bounds: {min: 0, max: 2000000}
+
+  - name: PAY_AMT6
+    label_key: feature.PAY_AMT6.label
+    type: numeric
+    role: feature
+    mutability: immutable
+    bounds: {min: 0, max: 2000000}
+
+  - name: utilization
+    label_key: feature.utilization.label
+    type: numeric
+    role: feature
+    mutability: immutable
+    bounds: {min: -1.0, max: 10.0}
+    derived:
+      formula: "BILL_AMT1 / LIMIT_BAL"
+      inputs: [BILL_AMT1, LIMIT_BAL]

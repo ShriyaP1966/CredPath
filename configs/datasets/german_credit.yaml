@@ -1,0 +1,63 @@
+dataset_id: german_credit
+source:
+  kind: ucimlrepo
+  ucimlrepo_id: 144
+  cache_path: data/raw/german_credit.parquet
+  rename_columns:
+    Attribute1: checking_status
+    Attribute2: duration_months
+    Attribute3: credit_history
+    Attribute4: purpose
+    Attribute5: credit_amount
+    Attribute6: savings_status
+    Attribute7: employment_since
+    Attribute8: installment_rate
+    Attribute9: personal_status_sex
+    Attribute10: other_debtors
+    Attribute11: residence_since
+    Attribute12: property_magnitude
+    Attribute13: age_years
+    Attribute14: other_payment_plans
+    Attribute15: housing
+    Attribute16: existing_credits
+    Attribute17: job
+    Attribute18: num_dependents
+    Attribute19: own_telephone
+    Attribute20: foreign_worker
+    class: credit_risk
+target:
+  column: credit_risk
+  positive_label: 2
+splits:
+  train: 0.60
+  validation: 0.20
+  test: 0.20
+  seed: 20261212
+  output_dir: data/processed/german_credit
+schema_path: configs/schemas/german_credit.schema.yaml
+id_column: applicant_id
+synthesize_id: true
+protected_columns:
+  - personal_status_sex
+  - age_years
+  - foreign_worker
+training:
+  background_sample_size: 400
+  calibration_method: isotonic
+  warranty_seed_base: 1000
+  evaluation_seed_base: 2000
+  stability_seed_base: 3000
+  lgbm_params:
+    objective: binary
+    n_estimators: 60
+    learning_rate: 0.05
+    num_leaves: 15
+    min_child_samples: 15
+    subsample: 0.85
+    subsample_freq: 1
+    colsample_bytree: 0.85
+  jitter:
+    num_leaves_delta: [-4, 4]
+    learning_rate_scale: [0.85, 1.15]
+    colsample_bytree_delta: [-0.10, 0.05]
+    min_child_samples_delta: [-3, 6]
