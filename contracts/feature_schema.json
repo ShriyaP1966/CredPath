@@ -1,0 +1,374 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://credpath.invalid/contracts/feature_schema.json",
+  "title": "CredPath feature schema (contracts v0.1)",
+  "description": "JSON Schema for configs/schemas/<dataset>.schema.yaml. The YAML is parsed with yaml.safe_load and validated against this document. Cross-field rules JSON Schema cannot express (bounds.min <= bounds.max, derived inputs refer to existing features, formulas parse under the safe-expression allow-list) are enforced by common/schema_loader.py (task T1).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "dataset_id",
+    "target",
+    "features"
+  ],
+  "properties": {
+    "dataset_id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*$",
+      "maxLength": 64
+    },
+    "target": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "column",
+        "positive_label"
+      ],
+      "properties": {
+        "column": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "positive_label": {
+          "type": [
+            "string",
+            "integer",
+            "boolean"
+          ]
+        }
+      }
+    },
+    "features": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/feature"
+      }
+    }
+  },
+  "$defs": {
+    "feature": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "label_key",
+        "type",
+        "role",
+        "mutability"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "Column name exactly as in the dataset."
+        },
+        "label_key": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]*(\\.[A-Za-z0-9_]+)+$",
+          "maxLength": 128,
+          "description": "Locale key for the display label, for example feature.<name>.label. Text lives in locale files."
+        },
+        "type": {
+          "enum": [
+            "numeric",
+            "categorical",
+            "ordinal",
+            "binary"
+          ]
+        },
+        "role": {
+          "enum": [
+            "feature",
+            "protected",
+            "id",
+            "excluded"
+          ],
+          "description": "protected/id/excluded columns are never model inputs and never changed by recourse."
+        },
+        "mutability": {
+          "enum": [
+            "immutable",
+            "mutable",
+            "time_gated"
+          ],
+          "description": "time_gated features can change only after lead_time_months."
+        },
+        "direction": {
+          "enum": [
+            "increase_only",
+            "decrease_only",
+            "both"
+          ]
+        },
+        "bounds": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "min",
+            "max"
+          ],
+          "properties": {
+            "min": {
+              "type": "number"
+            },
+            "max": {
+              "type": "number"
+            }
+          }
+        },
+        "step": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Granularity of one recourse move; policy.recourse.max_step_multiples caps how many steps."
+        },
+        "cost_weight": {
+          "type": "number",
+          "minimum": 0
+        },
+        "lead_time_months": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "measurement_noise": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "value"
+          ],
+          "properties": {
+            "kind": {
+              "enum": [
+                "relative",
+                "absolute"
+              ]
+            },
+            "value": {
+              "type": "number",
+              "minimum": 0
+            }
+          },
+          "description": "Assumed measurement error used by the Recourse Warranty. Gaussian, centred on the value, independent per feature. kind 'absolute': standard deviation = value, in the feature's own units. kind 'relative': standard deviation = value * |x| where x is the feature's current value for the applicant (a fraction of the value itself, NOT of bounds.max - bounds.min). See docs/warranty.md."
+        },
+        "categories": {
+          "type": "array",
+          "minItems": 2,
+          "uniqueItems": true,
+          "items": {
+            "type": [
+              "string",
+              "integer"
+            ]
+          },
+          "description": "Allowed values; for ordinal features the list order is the rank order."
+        },
+        "allowed_transitions": {
+          "type": "object",
+          "description": "Categorical recourse: maps a current category to the categories it may move to. Absent means no transitions allowed.",
+          "additionalProperties": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": [
+                "string",
+                "integer"
+              ]
+            }
+          }
+        },
+        "derived": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "formula",
+            "inputs"
+          ],
+          "properties": {
+            "formula": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256,
+              "pattern": "^[A-Za-z0-9_+\\-*/%().,<>=!&| ]+$",
+              "not": {
+                "pattern": "[A-Za-z_)]\\s*\\.|\\.\\s*[A-Za-z_]|__"
+              },
+              "description": "Evaluated with simpleeval and a names-only context. The patterns are defence in depth: no quotes, brackets, braces, backticks, semicolons or colons; a dot may only appear inside a number (no attribute access); no double underscores. The loader (T1) enforces the real allow-list."
+            },
+            "inputs": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              }
+            }
+          }
+        }
+      },
+      "allOf": [
+        {
+          "description": "Non-feature roles (protected, id, excluded) can never be changed.",
+          "if": {
+            "properties": {
+              "role": {
+                "enum": [
+                  "protected",
+                  "id",
+                  "excluded"
+                ]
+              }
+            },
+            "required": [
+              "role"
+            ]
+          },
+          "then": {
+            "properties": {
+              "mutability": {
+                "const": "immutable"
+              }
+            }
+          }
+        },
+        {
+          "description": "Derived features are recomputed from their inputs, never searched directly.",
+          "if": {
+            "required": [
+              "derived"
+            ]
+          },
+          "then": {
+            "properties": {
+              "mutability": {
+                "const": "immutable"
+              }
+            }
+          }
+        },
+        {
+          "description": "Time-gated features need a positive lead time.",
+          "if": {
+            "properties": {
+              "mutability": {
+                "const": "time_gated"
+              }
+            },
+            "required": [
+              "mutability"
+            ]
+          },
+          "then": {
+            "required": [
+              "lead_time_months"
+            ],
+            "properties": {
+              "lead_time_months": {
+                "minimum": 1
+              }
+            }
+          }
+        },
+        {
+          "description": "Numeric features always declare bounds (used for input validation and plausibility).",
+          "if": {
+            "properties": {
+              "type": {
+                "const": "numeric"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "required": [
+              "bounds"
+            ]
+          }
+        },
+        {
+          "description": "Categorical and ordinal features declare their categories.",
+          "if": {
+            "properties": {
+              "type": {
+                "enum": [
+                  "categorical",
+                  "ordinal"
+                ]
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "required": [
+              "categories"
+            ]
+          }
+        },
+        {
+          "description": "Actionable numeric features declare everything the search needs.",
+          "if": {
+            "properties": {
+              "type": {
+                "const": "numeric"
+              },
+              "mutability": {
+                "enum": [
+                  "mutable",
+                  "time_gated"
+                ]
+              }
+            },
+            "required": [
+              "type",
+              "mutability"
+            ]
+          },
+          "then": {
+            "required": [
+              "direction",
+              "step",
+              "cost_weight",
+              "measurement_noise"
+            ]
+          }
+        },
+        {
+          "description": "Actionable non-numeric features declare a cost weight.",
+          "if": {
+            "properties": {
+              "type": {
+                "enum": [
+                  "categorical",
+                  "ordinal",
+                  "binary"
+                ]
+              },
+              "mutability": {
+                "enum": [
+                  "mutable",
+                  "time_gated"
+                ]
+              }
+            },
+            "required": [
+              "type",
+              "mutability"
+            ]
+          },
+          "then": {
+            "required": [
+              "cost_weight"
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

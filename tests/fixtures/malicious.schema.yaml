@@ -1,0 +1,24 @@
+# TEST FIXTURE / MANUAL CHECK 9: a copy of the sample schema with an unsafe formula.
+# The loader must refuse it with a clear error and run nothing.
+dataset_id: malicious_ds
+target: {column: outcome, positive_label: bad}
+features:
+  - name: balance
+    label_key: feature.balance.label
+    type: numeric
+    role: feature
+    mutability: immutable
+    bounds: {min: 0, max: 1000000}
+  - name: limit
+    label_key: feature.limit.label
+    type: numeric
+    role: feature
+    mutability: immutable
+    bounds: {min: 1, max: 1000000}
+  - name: utilization
+    label_key: feature.utilization.label
+    type: numeric
+    role: feature
+    mutability: immutable
+    bounds: {min: 0, max: 10}
+    derived: {formula: "__import__(os).system(balance)", inputs: [balance, limit]}

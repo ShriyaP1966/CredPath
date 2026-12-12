@@ -1,0 +1,82 @@
+# TEST FIXTURE ONLY. Generic made-up features that exercise every branch of
+# contracts/feature_schema.json. Real dataset schemas live in configs/schemas/ (Member 3).
+dataset_id: sample_ds
+target: {column: outcome, positive_label: bad}
+features:
+  - name: applicant_id
+    label_key: feature.applicant_id.label
+    type: numeric
+    role: id
+    mutability: immutable
+    bounds: {min: 0, max: 1000000000}
+
+  - name: age_years
+    label_key: feature.age_years.label
+    type: numeric
+    role: protected
+    mutability: immutable
+    bounds: {min: 18, max: 100}
+
+  - name: balance
+    label_key: feature.balance.label
+    type: numeric
+    role: feature
+    mutability: mutable
+    direction: decrease_only
+    bounds: {min: 0, max: 1000000}
+    step: 1000
+    cost_weight: 1.0
+    lead_time_months: 0
+    measurement_noise: {kind: relative, value: 0.05}
+
+  - name: limit
+    label_key: feature.limit.label
+    type: numeric
+    role: feature
+    mutability: immutable
+    bounds: {min: 1000, max: 1000000}
+
+  - name: utilization
+    label_key: feature.utilization.label
+    type: numeric
+    role: feature
+    mutability: immutable
+    bounds: {min: 0, max: 10}
+    derived: {formula: "balance / limit", inputs: [balance, limit]}
+
+  - name: on_time_months
+    label_key: feature.on_time_months.label
+    type: numeric
+    role: feature
+    mutability: time_gated
+    direction: increase_only
+    bounds: {min: 0, max: 36}
+    step: 1
+    cost_weight: 0.5
+    lead_time_months: 3
+    measurement_noise: {kind: absolute, value: 0.0}
+
+  - name: employment
+    label_key: feature.employment.label
+    type: categorical
+    role: feature
+    mutability: mutable
+    categories: [unemployed, part_time, full_time]
+    allowed_transitions:
+      unemployed: [part_time]
+      part_time: [full_time]
+    cost_weight: 2.0
+
+  - name: education
+    label_key: feature.education.label
+    type: ordinal
+    role: feature
+    mutability: immutable
+    categories: [school, college, graduate]
+
+  - name: has_guarantor
+    label_key: feature.has_guarantor.label
+    type: binary
+    role: feature
+    mutability: mutable
+    cost_weight: 1.5

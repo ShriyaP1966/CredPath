@@ -1,0 +1,81 @@
+# TEST FIXTURE ONLY (SYNTHETIC). A second, differently named schema used to prove that recourse has
+# no feature names in code: same engine, different features, no code change.
+dataset_id: loan_demo
+target: {column: defaulted, positive_label: yes}
+features:
+  - name: customer_ref
+    label_key: feature.customer_ref.label
+    type: numeric
+    role: id
+    mutability: immutable
+    bounds: {min: 0, max: 1000000000}
+
+  - name: birth_year
+    label_key: feature.birth_year.label
+    type: numeric
+    role: protected
+    mutability: immutable
+    bounds: {min: 1930, max: 2008}
+
+  - name: income_k
+    label_key: feature.income_k.label
+    type: numeric
+    role: feature
+    mutability: time_gated
+    direction: increase_only
+    bounds: {min: 10, max: 500}
+    step: 5
+    cost_weight: 1.2
+    lead_time_months: 6
+    measurement_noise: {kind: relative, value: 0.03}
+
+  - name: debt_k
+    label_key: feature.debt_k.label
+    type: numeric
+    role: feature
+    mutability: mutable
+    direction: decrease_only
+    bounds: {min: 0, max: 400}
+    step: 5
+    cost_weight: 0.8
+    lead_time_months: 0
+    measurement_noise: {kind: absolute, value: 1.0}
+
+  - name: debt_ratio
+    label_key: feature.debt_ratio.label
+    type: numeric
+    role: feature
+    mutability: immutable
+    bounds: {min: 0, max: 40}
+    derived: {formula: "debt_k / income_k", inputs: [debt_k, income_k]}
+
+  - name: contract_type
+    label_key: feature.contract_type.label
+    type: categorical
+    role: feature
+    mutability: mutable
+    categories: [temporary, permanent, self_employed]
+    allowed_transitions:
+      temporary: [permanent, self_employed]
+    cost_weight: 2.5
+
+  - name: home_owner
+    label_key: feature.home_owner.label
+    type: binary
+    role: feature
+    mutability: mutable
+    cost_weight: 3.0
+
+  - name: region
+    label_key: feature.region.label
+    type: categorical
+    role: feature
+    mutability: immutable
+    categories: [north, south, east, west]
+
+  - name: seniority
+    label_key: feature.seniority.label
+    type: ordinal
+    role: feature
+    mutability: immutable
+    categories: [junior, mid, senior]

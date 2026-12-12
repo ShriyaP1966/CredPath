@@ -1,0 +1,46 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.hypothesis/
+.coverage
+htmlcov/
+
+# Secrets: never in git. .env.example lists names only.
+.env
+.env.*
+!.env.example
+
+# Serialized models we never load: no pickle/joblib (LightGBM text + JSON only)
+*.pkl
+*.pickle
+*.joblib
+
+# Node / web
+node_modules/
+apps/web/dist/
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Local data: public datasets are downloaded by the data step, never stored in the repository
+data/
+
+# Logs and coverage variants
+*.log
+.coverage.*
+
+# Planning documents received from the organisers or team (not part of the code)
+CredPath_*.pdf
+
+# Agent local state
+.claude/settings.local.json
