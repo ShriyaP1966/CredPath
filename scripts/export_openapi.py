@@ -1,9 +1,8 @@
-
 import argparse
 import json
 from pathlib import Path
 
-from credpath.api.main import app
+from credpath.api.main import create_app_from_env
 
 
 def main() -> None:
@@ -14,7 +13,7 @@ def main() -> None:
     output_path = args.output.resolve()
     output_path.parent.mkdir(parents=True, exist_ok=True)
 
-    openapi_data = app.openapi()
+    openapi_data = create_app_from_env().openapi()
 
     output_path.write_text(
         json.dumps(

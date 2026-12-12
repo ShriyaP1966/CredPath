@@ -1,10 +1,16 @@
-
 import os
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
 import yaml
+
+# Environment variable names for deployment overrides (names only; values never live in code).
+ENV_HOST = "CREDPATH_API_HOST"
+ENV_PORT = "CREDPATH_API_PORT"
+ENV_CORS_ORIGINS = "CREDPATH_CORS_ORIGINS"
+ENV_API_KEY = "CREDPATH_API_KEY"
+ENV_BUNDLE = "CREDPATH_BUNDLE"
 
 
 @dataclass(frozen=True)
@@ -14,6 +20,9 @@ class AppSettings:
     host: str
     port: int
     schema_path: Path
+    cors_origins: tuple[str, ...]
+    api_key: str | None
+    bundle_dir: Path | None
 
 
 def load_settings(config_path: Path) -> AppSettings:
@@ -21,9 +30,7 @@ def load_settings(config_path: Path) -> AppSettings:
         raise RuntimeError(f"Configuration file not found: {config_path}")
 
     try:
-        data: Any = yaml.safe_load(
-            config_path.read_text(encoding="utf-8")
-        )
+        data: Any = yaml.safe_load(config_path.read_text(encoding="utf-8"))
     except yaml.YAMLError as exc:
         raise RuntimeError("Invalid application YAML configuration") from exc
 
@@ -52,12 +59,36 @@ def load_settings(config_path: Path) -> AppSettings:
     if not schema_path.is_absolute():
         schema_path = config_path.resolve().parent.parent / schema_path
 
+    # Deployment overrides: environment wins over the YAML file, so one config file works
+    # everywhere and secrets never live in the repository.
+    host = os.environ.get(ENV_HOST) or data["host"]
+    port_value = os.environ.get(ENV_PORT)
+    port = int(port_value) if port_value else data["port"]
+    if type(port) is not int or not 1 <= port <= 65535:
+        raise RuntimeError("Invalid application port")
+
+    cors_raw = os.environ.get(ENV_CORS_ORIGINS, "")
+    cors_origins = tuple(origin.strip() for origin in cors_raw.split(",") if origin.strip())
+
+    api_key = os.environ.get(ENV_API_KEY) or None
+
+    bundle_raw = os.environ.get(ENV_BUNDLE)
+    bundle_dir: Path | None = None
+    if bundle_raw:
+        bundle_dir = Path(bundle_raw)
+        if not bundle_dir.is_absolute():
+            bundle_dir = config_path.resolve().parent.parent / bundle_dir
+        bundle_dir = bundle_dir.resolve()
+
     return AppSettings(
         service_name=data["service_name"],
         version=data["version"],
-        host=data["host"],
-        port=data["port"],
+        host=host,
+        port=port,
         schema_path=schema_path.resolve(),
+        cors_origins=cors_origins,
+        api_key=api_key,
+        bundle_dir=bundle_dir,
     )
 
 

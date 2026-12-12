@@ -37,7 +37,7 @@ dev = [
     "httpx>=0.27",     # FastAPI TestClient
 ]
 ml = ["lightgbm>=4.5", "scikit-learn>=1.5", "pyarrow>=17"]
-api = ["fastapi>=0.115", "uvicorn>=0.30"]
+api = ["fastapi>=0.115", "uvicorn>=0.30", "httpx>=0.27"]
 # dice-ml declares xgboost as a dependency; only its scikit-learn backend is used here.
 bench = ["dice-ml>=0.12"]
 
