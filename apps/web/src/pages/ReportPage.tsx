@@ -40,17 +40,17 @@ function RiskGauge({ score, threshold }: { score: number; threshold: number }) {
         className="relative mx-1 h-3 rounded-pill bg-chart-track"
       >
         <div
-          className={`absolute inset-y-0 left-0 rounded-pill ${safer ? 'bg-brand' : 'bg-amber'}`}
+          className={`absolute inset-y-0 left-0 rounded-pill transition-[width] duration-300 ease-out motion-reduce:transition-none ${safer ? 'bg-brand' : 'bg-amber'}`}
           style={{ width: `${risk}%` }}
         />
         <span
           aria-hidden="true"
-          className="absolute -top-1.5 h-6 w-0.5 -translate-x-1/2 bg-ink"
+          className="absolute -top-1.5 h-6 w-0.5 -translate-x-1/2 bg-ink transition-[left] duration-300 ease-out motion-reduce:transition-none"
           style={{ left: `${bar}%` }}
         />
         <span
           aria-hidden="true"
-          className={`absolute -top-1 h-5 w-1.5 -translate-x-1/2 rounded-pill ${
+          className={`absolute -top-1 h-5 w-1.5 -translate-x-1/2 rounded-pill transition-[left] duration-300 ease-out motion-reduce:transition-none ${
             safer ? 'bg-brand' : 'bg-amber'
           }`}
           style={{ left: `${risk}%` }}
@@ -105,23 +105,24 @@ function ReportLoadingSkeleton() {
   return (
     <div
       role="status"
+      aria-live="polite"
       aria-busy="true"
       aria-label={t('common.loading')}
       className="mx-auto max-w-[var(--cp-container-max)] space-y-6 py-8 sm:py-12"
     >
       <span className="sr-only">{t('common.loading')}</span>
       <div className="space-y-2">
-        <div className="h-4 w-40 animate-pulse rounded-control bg-surface-subtle" />
-        <div className="h-8 w-72 animate-pulse rounded-control bg-surface-subtle" />
+        <div className="cp-skeleton motion-reduce:animate-none h-4 w-40 rounded-control bg-surface-subtle" />
+        <div className="cp-skeleton motion-reduce:animate-none h-8 w-72 rounded-control bg-surface-subtle" />
       </div>
       <div className="flex gap-2 border-b border-line pb-2">
         {[1, 2, 3, 4, 5].map((item) => (
-          <div key={item} className="h-9 w-24 animate-pulse rounded-control bg-surface-subtle" />
+          <div key={item} className="cp-skeleton motion-reduce:animate-none h-9 w-24 rounded-control bg-surface-subtle" />
         ))}
       </div>
       <div className="grid gap-6 lg:grid-cols-2">
-        <div className="h-80 animate-pulse rounded-card border border-line bg-surface p-6" />
-        <div className="h-80 animate-pulse rounded-card border border-line bg-surface p-6" />
+        <div className="cp-skeleton motion-reduce:animate-none h-80 rounded-card border border-line bg-surface p-6" />
+        <div className="cp-skeleton motion-reduce:animate-none h-80 rounded-card border border-line bg-surface p-6" />
       </div>
     </div>
   );
@@ -278,6 +279,15 @@ export default function ReportPage() {
       ? Math.round(selectedPath.warranty_ci[1] * 100)
       : undefined;
 
+  const lowWarrantyReason = activeReport.recourse_reason_keys?.find(
+    (item) => item.key === 'recourse.status.low_warranty',
+  );
+  const isLowWarranty =
+    activeReport.recourse_status === 'low_warranty' || Boolean(lowWarrantyReason);
+  const lowWarrantyMessage = lowWarrantyReason
+    ? t(lowWarrantyReason.key, lowWarrantyReason.params ?? {})
+    : t('report.warranty.lowTargetFallback');
+
   const immutableFeatures = (schemaQuery.data?.features ?? []).filter(
     (feature) => feature.role === 'feature' && feature.mutability === 'immutable',
   );
@@ -422,6 +432,16 @@ export default function ReportPage() {
                 </h3>
               </div>
               <p className="mt-2 text-sm">{t('report.decisionCard.summaryNote')}</p>
+              {activeReport.status === 'review' || activeReport.review_requested ? (
+                <p
+                  role="note"
+                  className="mt-3 rounded-control border border-status-review-border bg-surface px-3 py-2 text-sm font-medium text-status-review-fg"
+                >
+                  {activeReport.reliability_note_key
+                    ? t(activeReport.reliability_note_key)
+                    : t('report.review.defaultNote')}
+                </p>
+              ) : null}
             </div>
 
             <RiskGauge score={activeReport.score} threshold={activeReport.threshold} />
@@ -508,6 +528,15 @@ export default function ReportPage() {
                 {t('report.print')}
               </button>
             </div>
+
+            {isLowWarranty ? (
+              <div
+                role="status"
+                className="rounded-control border border-status-review-border bg-status-review-bg p-3 text-sm font-medium text-status-review-fg"
+              >
+                {lowWarrantyMessage}
+              </div>
+            ) : null}
 
             {paths.length === 0 ? (
               <p className="rounded-control border border-line bg-canvas p-4 text-sm text-ink-muted">
@@ -647,7 +676,7 @@ export default function ReportPage() {
                                     low: warrantyLow,
                                     high: warrantyHigh,
                                   })
-                                : t('report.warranty.headlineShort', { percent: warrantyPercent })
+                                : t('report.warranty.headlineShort')
                               : t('report.warranty.pending')}
                           </h3>
                           <p className="mt-1 text-sm text-ink-muted">
@@ -802,6 +831,14 @@ export default function ReportPage() {
         <section className="space-y-4">
           <h2 className="text-xl font-semibold text-ink">{t('report.warranty.title')}</h2>
           <p className="max-w-3xl text-sm text-ink-muted">{t('report.warranty.explainer')}</p>
+          {isLowWarranty ? (
+            <div
+              role="status"
+              className="rounded-control border border-status-review-border bg-status-review-bg p-3 text-sm font-medium text-status-review-fg"
+            >
+              {lowWarrantyMessage}
+            </div>
+          ) : null}
           {paths.length === 0 ? (
             <p className="rounded-card border border-line bg-surface p-4 text-sm text-ink-muted">
               {t('report.warranty.noPath')}

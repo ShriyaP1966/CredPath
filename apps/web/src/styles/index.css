@@ -7,7 +7,10 @@
   --color-paper: var(--cp-color-paper);
   --color-surface: var(--cp-color-surface);
   --color-surface-subtle: var(--cp-color-surface-subtle);
+  --color-surface-recessed: var(--cp-color-surface-recessed);
   --color-chrome: var(--cp-color-chrome);
+  --color-chrome-border: var(--cp-color-chrome-border);
+  --color-chrome-active: var(--cp-color-chrome-active);
   --color-on-chrome: var(--cp-color-on-chrome);
   --color-ink: var(--cp-color-ink);
   --color-ink-muted: var(--cp-color-ink-muted);
@@ -21,6 +24,7 @@
   --color-mint-soft: var(--cp-color-mint-soft);
   --color-disclaimer: var(--cp-color-disclaimer);
   --color-amber: var(--cp-color-amber);
+  --color-on-amber: var(--cp-color-on-amber);
   --color-focus: var(--cp-color-focus);
   --color-line: var(--cp-color-line);
   --color-line-strong: var(--cp-color-line-strong);
@@ -57,6 +61,7 @@
   --radius-pill: var(--cp-radius-pill);
 
   --shadow-card: var(--cp-shadow-card);
+  --shadow-card-highlight: var(--cp-card-top-highlight);
 }
 
 @layer base {
@@ -98,6 +103,42 @@
     touch-action: manipulation;
   }
 
+  button,
+  [role='tab'] {
+    transition-property: background-color, border-color, color;
+    transition-duration: var(--cp-duration-ui);
+    transition-timing-function: var(--cp-ease-out);
+  }
+
+  @keyframes cp-skeleton-shimmer {
+    0%,
+    100% {
+      opacity: 0.55;
+    }
+    50% {
+      opacity: 1;
+    }
+  }
+
+  @keyframes cp-panel-enter {
+    from {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .cp-skeleton {
+    animation: cp-skeleton-shimmer 1.6s ease-in-out infinite;
+  }
+
+  .cp-enter {
+    animation: cp-panel-enter var(--cp-duration-ui) var(--cp-ease-out);
+  }
+
   @media (prefers-reduced-motion: reduce) {
     *,
     *::before,
@@ -106,6 +147,11 @@
       animation-iteration-count: 1 !important;
       transition-duration: 0.01ms !important;
       scroll-behavior: auto !important;
+    }
+
+    .cp-skeleton,
+    .cp-enter {
+      animation: none !important;
     }
   }
 

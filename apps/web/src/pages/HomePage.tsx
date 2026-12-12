@@ -2,38 +2,24 @@ import { useQuery } from '@tanstack/react-query';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { credPathApi } from '../api/client';
-import { CREDPATH_STATUSES } from '../domain/status';
+import { CREDPATH_STATUSES, type CredPathStatus } from '../domain/status';
 import { StatusBadge } from '../components/status/StatusBadge';
+import { LoadingSkeleton } from '../components/ui/LoadingSkeleton';
+import { TrustBentoGrid } from '../components/home/TrustBentoGrid';
 
 const PROCESS_STEPS = ['one', 'two', 'three'] as const;
-const TRUST_ITEMS = ['warranty', 'reliability', 'auditChain', 'fairness'] as const;
+const STATUS_TOP_BORDER: Record<CredPathStatus, string> = {
+  approved: 'border-t-status-approved-border',
+  approved_verified: 'border-t-status-approved-verified-border',
+  review: 'border-t-status-review-border',
+  rejected_with_path: 'border-t-status-rejected-with-path-border',
+  rejected_no_path: 'border-t-status-rejected-no-path-border',
+};
 const LINK_CARDS = [
   { to: '/check', titleKey: 'shell.nav.check', bodyKey: 'home.links.checkBody' },
   { to: '/console', titleKey: 'shell.nav.console', bodyKey: 'home.links.consoleBody' },
   { to: '/evidence', titleKey: 'shell.nav.evidence', bodyKey: 'home.links.evidenceBody' },
 ] as const;
-
-const TRUST_PATHS: Record<(typeof TRUST_ITEMS)[number], string> = {
-  warranty:
-    'M12 3.2 19 6v5.2c0 4.2-2.8 7.7-7 9.1-4.2-1.4-7-4.9-7-9.1V6l7-2.8Z M8.7 11.8l2.4 2.4 4.6-4.8',
-  reliability: 'M4 17V9M10 17V5M16 17v-4M22 17V7',
-  auditChain: 'M8 7h8M8 12h8M8 17h8M4 4v16',
-  fairness: 'M12 4v16M5 8h14M7.5 8l-3 6h6l-3-6ZM16.5 8l-3 6h6l-3-6Z',
-};
-
-function TrustIcon({ path }: { path: string }) {
-  return (
-    <svg aria-hidden="true" viewBox="0 0 24 24" className="size-6 text-brand" fill="none">
-      <path
-        d={path}
-        stroke="currentColor"
-        strokeWidth="1.7"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
 
 export function HomePage() {
   const { t } = useTranslation();
@@ -56,6 +42,14 @@ export function HomePage() {
   const preview = previewQuery.data;
   const previewPath = preview?.recourse_paths[0];
   const warrantyPercent = previewPath ? Math.round(previewPath.warranty_score * 100) : undefined;
+  const warrantyLow =
+    previewPath?.warranty_ci !== undefined
+      ? Math.round(previewPath.warranty_ci[0] * 100)
+      : undefined;
+  const warrantyHigh =
+    previewPath?.warranty_ci !== undefined
+      ? Math.round(previewPath.warranty_ci[1] * 100)
+      : undefined;
 
   const handleTrySample = async () => {
     if (sampleDecisionId) {
@@ -130,7 +124,7 @@ export function HomePage() {
           </div>
 
           {samplesQuery.isLoading || previewQuery.isLoading ? (
-            <p className="mt-4 text-sm text-ink-muted">{t('common.loading')}</p>
+            <LoadingSkeleton lines={3} className="mt-4" />
           ) : samplesQuery.isError || previewQuery.isError ? (
             <div className="mt-4 space-y-2">
               <p className="text-sm text-ink-muted">{t('home.preview.unavailable')}</p>
@@ -175,9 +169,17 @@ export function HomePage() {
                 </div>
               ) : null}
 
-              {warrantyPercent !== undefined ? (
+              {previewPath ? (
                 <p className="inline-flex flex-wrap items-center gap-2 rounded-pill bg-mint px-3 py-1.5 text-sm font-semibold text-on-mint">
-                  {t('home.preview.warranty', { percent: warrantyPercent })}
+                  {warrantyPercent !== undefined &&
+                  warrantyLow !== undefined &&
+                  warrantyHigh !== undefined
+                    ? t('home.preview.warranty', {
+                        percent: warrantyPercent,
+                        low: warrantyLow,
+                        high: warrantyHigh,
+                      })
+                    : t('home.preview.warrantyPending')}
                 </p>
               ) : null}
 
@@ -208,7 +210,7 @@ export function HomePage() {
           {CREDPATH_STATUSES.map((status) => (
             <li
               key={status}
-              className="flex flex-col gap-3 rounded-card border border-line bg-surface p-4 shadow-card"
+              className={`flex flex-col gap-3 rounded-card border border-line border-t-[3px] ${STATUS_TOP_BORDER[status]} bg-surface p-4 shadow-card [box-shadow:var(--cp-card-top-highlight)]`}
             >
               <StatusBadge status={status} />
               <p className="text-sm text-ink-muted">{t(`status.${status}.description`)}</p>
@@ -217,49 +219,33 @@ export function HomePage() {
         </ol>
       </section>
 
-      {/* How it works + trust grid */}
-      <section className="grid gap-6 lg:grid-cols-2">
-        <section aria-labelledby="steps-heading" className="space-y-4">
-          <h2 id="steps-heading" className="text-2xl font-semibold text-ink">
-            {t('home.steps.title')}
-          </h2>
-          <ol className="space-y-3">
-            {PROCESS_STEPS.map((stepKey, index) => (
-              <li
-                key={stepKey}
-                className="flex gap-4 rounded-card border border-line bg-surface p-5 shadow-card"
-              >
-                <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-pill bg-chrome font-mono text-sm font-medium text-paper">
-                  {index + 1}
-                </span>
-                <div>
-                  <h3 className="text-base font-semibold text-ink">
-                    {t(`home.steps.${stepKey}.title`)}
-                  </h3>
-                  <p className="mt-1 text-sm text-ink-muted">{t(`home.steps.${stepKey}.body`)}</p>
-                </div>
-              </li>
-            ))}
-          </ol>
-        </section>
-
-        <section aria-labelledby="trust-heading" className="space-y-4">
-          <h2 id="trust-heading" className="text-2xl font-semibold text-ink">
-            {t('home.trust.title')}
-          </h2>
-          <div className="grid gap-3 sm:grid-cols-2">
-            {TRUST_ITEMS.map((item) => (
-              <div key={item} className="rounded-card border border-line bg-surface p-5 shadow-card">
-                <TrustIcon path={TRUST_PATHS[item]} />
-                <h3 className="mt-3 text-base font-semibold text-ink">
-                  {t(`home.trust.${item}.title`)}
+      {/* How it works */}
+      <section aria-labelledby="steps-heading" className="space-y-4">
+        <h2 id="steps-heading" className="text-2xl font-semibold text-ink">
+          {t('home.steps.title')}
+        </h2>
+        <ol className="divide-y divide-line border-y border-line">
+          {PROCESS_STEPS.map((stepKey, index) => (
+            <li
+              key={stepKey}
+              className="flex flex-col gap-2 py-5 sm:flex-row sm:items-baseline sm:gap-6"
+            >
+              <span className="shrink-0 font-mono text-2xl font-bold tabular-nums text-brand">
+                {String(index + 1).padStart(2, '0')}
+              </span>
+              <div className="min-w-0 space-y-1">
+                <h3 className="text-base font-semibold text-ink">
+                  {t(`home.steps.${stepKey}.title`)}
                 </h3>
-                <p className="mt-1 text-sm text-ink-muted">{t(`home.trust.${item}.body`)}</p>
+                <p className="max-w-3xl text-sm text-ink-muted">{t(`home.steps.${stepKey}.body`)}</p>
               </div>
-            ))}
-          </div>
-        </section>
+            </li>
+          ))}
+        </ol>
       </section>
+
+      {/* Built to be checked 2x2 Bento Grid */}
+      <TrustBentoGrid />
 
       {/* Full-card link targets */}
       <section aria-labelledby="links-heading" className="space-y-4">
@@ -271,7 +257,7 @@ export function HomePage() {
             <Link
               key={card.to}
               to={card.to}
-              className="group flex flex-col justify-between rounded-card border border-line bg-surface p-5 shadow-card transition-colors hover:border-brand hover:bg-mint-soft"
+              className="group flex flex-col justify-between rounded-card border border-line bg-surface p-5 shadow-card transition-[border-color,background-color] duration-150 ease-out hover:border-brand hover:bg-mint-soft"
             >
               <div>
                 <h3 className="text-base font-semibold text-ink group-hover:text-brand">
@@ -281,7 +267,7 @@ export function HomePage() {
               </div>
               <span
                 aria-hidden="true"
-                className="mt-4 inline-flex items-center text-sm font-semibold text-brand"
+                className="mt-4 inline-flex items-center text-sm font-semibold text-brand transition-transform duration-150 ease-out group-hover:translate-x-[3px] motion-reduce:transition-none motion-reduce:group-hover:translate-x-0"
               >
                 {t('home.preview.stepArrow')}
               </span>

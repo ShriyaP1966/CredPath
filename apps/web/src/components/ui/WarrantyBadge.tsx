@@ -105,6 +105,9 @@ export function WarrantyBadge({ level, score, ci }: WarrantyBadgeProps) {
   }, [open]);
 
   const percent = Math.round(score * 100);
+  const hasCi = ci !== undefined && Number.isFinite(ci[0]) && Number.isFinite(ci[1]);
+  const low = hasCi ? Math.round(ci[0] * 100) : undefined;
+  const high = hasCi ? Math.round(ci[1] * 100) : undefined;
 
   return (
     <div ref={containerRef} className="relative inline-block">
@@ -114,10 +117,14 @@ export function WarrantyBadge({ level, score, ci }: WarrantyBadgeProps) {
         aria-expanded={open}
         aria-controls={popoverId}
         onClick={() => setOpen((prev) => !prev)}
-        className={`inline-flex min-h-11 items-center gap-2 rounded-pill border px-3 py-1.5 text-sm font-medium transition-colors ${WARRANTY_STYLES[level]}`}
+        className={`inline-flex min-h-11 items-center gap-2 rounded-pill border px-3 py-1.5 text-sm font-medium transition-[background-color,border-color,color] duration-200 ease-out ${WARRANTY_STYLES[level]}`}
       >
         <WarrantyIcon level={level} />
-        <span>{t(`warranty.${level}.label`, { percent })}</span>
+        <span>
+          {hasCi
+            ? t(`warranty.${level}.label`, { percent, low, high })
+            : t(`warranty.${level}.labelPending`)}
+        </span>
         <span aria-hidden="true" className="text-xs underline">
           {t('warranty.infoTrigger')}
         </span>
@@ -128,18 +135,17 @@ export function WarrantyBadge({ level, score, ci }: WarrantyBadgeProps) {
           id={popoverId}
           role="region"
           aria-label={t('warranty.popoverLabel')}
-          className="mt-2 w-full max-w-sm rounded-md border border-line-strong bg-surface p-3 text-sm text-ink shadow-card sm:absolute sm:left-0 sm:z-20 sm:w-80"
+          className="cp-enter motion-reduce:animate-none mt-2 w-full max-w-sm rounded-md border border-line-strong bg-surface p-3 text-sm text-ink shadow-card sm:absolute sm:left-0 sm:z-20 sm:w-80"
         >
           <p className="font-semibold text-ink">{t(`warranty.${level}.title`)}</p>
-          <p className="mt-1 text-ink-muted">{t(`warranty.${level}.description`, { percent })}</p>
-          {ci ? (
-            <p className="mt-2 text-xs text-ink-subtle">
-              {t('warranty.rangeLabel', {
-                low: Math.round(ci[0] * 100),
-                high: Math.round(ci[1] * 100),
-              })}
-            </p>
-          ) : null}
+          <p className="mt-1 text-ink-muted">
+            {hasCi
+              ? t(`warranty.${level}.description`, { percent, low, high })
+              : t('warranty.descriptionPending')}
+          </p>
+          <p className="mt-2 text-xs text-ink-subtle">
+            {hasCi ? t('warranty.rangeLabel', { low, high }) : t('warranty.rangeLabelPending')}
+          </p>
         </div>
       ) : null}
     </div>

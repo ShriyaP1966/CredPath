@@ -37,7 +37,10 @@ export function Accordion({ title, defaultOpen = false, children }: AccordionPro
         </svg>
       </button>
       {open ? (
-        <div id={panelId} className="border-t border-line px-4 py-3 text-sm text-ink-muted">
+        <div
+          id={panelId}
+          className="cp-enter motion-reduce:animate-none border-t border-line px-4 py-3 text-sm text-ink-muted"
+        >
           {children}
         </div>
       ) : null}

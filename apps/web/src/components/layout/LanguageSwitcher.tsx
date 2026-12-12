@@ -15,8 +15,8 @@ export function LanguageSwitcher({ tone = 'light' }: { tone?: 'light' | 'dark' }
     <div
       role="group"
       aria-label={t('shell.language.label')}
-      className={`flex items-center gap-1 rounded-pill p-1 ${
-        isDark ? 'bg-white/10 ring-1 ring-white/15' : 'border border-line bg-canvas'
+      className={`flex items-center gap-1 rounded-pill border p-1 ${
+        isDark ? 'border-chrome-border bg-chrome' : 'border-line bg-canvas'
       }`}
     >
       {SUPPORTED_LANGUAGES.map((language) => {
@@ -30,12 +30,14 @@ export function LanguageSwitcher({ tone = 'light' }: { tone?: 'light' | 'dark' }
             onClick={() => {
               void i18n.changeLanguage(language);
             }}
-            className={`inline-flex min-h-11 min-w-11 items-center justify-center rounded-pill px-3 text-sm font-medium transition-colors ${
+            className={`inline-flex min-h-11 min-w-11 items-center justify-center rounded-pill border px-3 text-sm font-medium transition-colors ${
               isActive
-                ? 'bg-mint text-on-mint'
+                ? isDark
+                  ? 'border-brand bg-chrome-active text-on-chrome'
+                  : 'border-brand bg-surface text-ink'
                 : isDark
-                  ? 'text-paper hover:bg-white/10'
-                  : 'text-ink-muted hover:bg-surface hover:text-ink'
+                  ? 'border-transparent text-on-chrome/80 hover:bg-chrome-active/60 hover:text-on-chrome'
+                  : 'border-transparent text-ink-muted hover:bg-surface hover:text-ink'
             }`}
           >
             {t(LANGUAGE_LABEL_KEYS[language])}

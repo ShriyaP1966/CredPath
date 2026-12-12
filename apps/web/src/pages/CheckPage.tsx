@@ -3,6 +3,7 @@ import { useRef, useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { credPathApi } from '../api/client';
+import { LoadingSkeleton } from '../components/ui/LoadingSkeleton';
 import type { FieldValue, SchemaFeature } from '../api/types';
 import {
   isInputFeature,
@@ -148,7 +149,7 @@ export default function CheckPage() {
       ) : null}
 
       {schemaQuery.isLoading ? (
-        <p className="text-sm text-ink-muted">{t('common.loading')}</p>
+        <LoadingSkeleton lines={4} cards={2} />
       ) : schemaQuery.isError ? (
         <div
           role="alert"

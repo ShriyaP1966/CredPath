@@ -42,7 +42,7 @@ export function ThemeToggle() {
     <div
       role="group"
       aria-label={t('shell.theme.label')}
-      className="flex items-center gap-1 rounded-pill bg-white/10 p-1 ring-1 ring-white/15"
+      className="flex items-center gap-1 rounded-pill border border-chrome-border bg-chrome p-1"
     >
       {THEME_OPTIONS.map((option) => {
         const isActive = theme === option.value;
@@ -53,10 +53,10 @@ export function ThemeToggle() {
             aria-label={t(option.labelKey)}
             aria-pressed={isActive}
             onClick={() => selectTheme(option.value)}
-            className={`inline-flex min-h-11 min-w-11 items-center justify-center rounded-pill px-3 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mint ${
+            className={`inline-flex min-h-11 min-w-11 items-center justify-center rounded-pill border px-3 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus ${
               isActive
-                ? 'bg-mint text-on-mint'
-                : 'text-paper/80 hover:bg-white/10 hover:text-paper'
+                ? 'border-brand bg-chrome-active text-on-chrome'
+                : 'border-transparent text-on-chrome/80 hover:bg-chrome-active/60 hover:text-on-chrome'
             }`}
           >
             {option.value === 'light' ? <SunIcon /> : <MoonIcon />}
