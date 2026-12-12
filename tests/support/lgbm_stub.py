@@ -36,7 +36,7 @@ def encode_matrix(schema: FeatureSchema, X: pd.DataFrame) -> NDArray[np.float64]
         values = X[feature.name]
         if feature.type in (FeatureType.CATEGORICAL, FeatureType.ORDINAL):
             index = {c: i for i, c in enumerate(feature.categories or ())}
-            columns.append(values.map(index).to_numpy(dtype=np.float64))
+            columns.append(np.asarray(values.map(index), dtype=np.float64))
         else:
             columns.append(values.to_numpy(dtype=np.float64))
     return np.column_stack(columns)

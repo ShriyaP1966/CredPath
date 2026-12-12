@@ -131,7 +131,9 @@ def test_rounding_keeps_warranty_invariants(
         n_models=20,
         n_noise=200,
     )
-    step = RecourseStep(feature="f", **{"from": 1, "to": 2}, lead_time_months=0, cost=0.123456)
+    step = RecourseStep.model_validate(
+        {"feature": "f", "from": 1, "to": 2, "lead_time_months": 0, "cost": 0.123456}
+    )
     path = RecoursePath(
         steps=[step], cost=0.123456, lead_time_months=0, predicted_risk=0.123456, warranty=warranty
     )

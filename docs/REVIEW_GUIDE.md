@@ -184,6 +184,101 @@ main model and the warranty, stability and evaluation ensembles into a `Verified
 dataset loading, caching and deterministic stratified splitting; the training pipeline that writes a
 bundle. **Not reviewed by M1.**
 
+## `src/credpath/xai/` (Member 3's code; not written or edited by M1)
+
+This is M3's code, written with AI assistance and **not yet human-skimmed**. M1 has not reviewed it
+or run it; the lines below only say what each file contains, from reading it. The package has an
+`__init__.py` (24 lines) that is not listed separately. Hard-coded values noticed while reading are
+named under "Watch" because the no-hardcoding rule applies to M3's code as well; they are not
+judgements on whether each one is acceptable.
+
+### `keys.py` (46 lines) and `emitted_keys.py` (58 lines)
+**Do:** `keys.py` registers the three reason keys the Reliability Gate can emit
+(`explanation.reason.low_seed_stability`, `low_method_agreement`, `low_ensemble_stability`), each with
+the parameters `score` and `min_score`. `emitted_keys.py` renders that registry as
+`contracts/emitted_keys_xai.json`; with `--check` it exits 1 if the file is out of date.
+**Be able to explain:** the same "keys and numbers only" rule as `recourse/keys.py`, and which file
+Member 2's locale check should read.
+
+### `shap_explain.py` (166 lines)
+**Does:** per-row attributions as contract `Attribution` objects sorted by absolute value (name
+tie-break). `shap_attributions` uses the model's own `contributions` (raises if the model has none);
+`occlusion_attributions` replaces each feature with background values, scores the copies through
+`predict_proba` only, and reports risk minus the mean replaced risk; its draws are seeded from
+`(seed, feature, row)`. Also defines `ExplanationInputError`, `sorted_attributions` and `row_key`.
+**Be able to explain:** native contributions are in log-odds and occlusion values are in probability
+points, so they are compared by rank, never added.
+
+### `lime_explain.py` (139 lines)
+**Does:** `local_surrogate_weights`, a LIME-style surrogate written directly instead of using
+`lime.lime_tabular`: random on/off masks over the features, absent numeric features take the
+background mean, absent categorical features take a real background value, one batched
+`predict_proba` call, then a weighted ridge regression whose coefficients are the attributions.
+Raises `SurrogateError` if `num_samples` is below the number of features.
+**Be able to explain:** why the library was not used (the file's own docstring gives the reason).
+**Watch:** three constants are typed in the file (kernel scale 0.75, ridge alpha 1.0, presence
+probability 0.5); each has a comment saying it is the published default, not policy.
+
+### `reliability.py` (311 lines)
+**Does:** the Reliability Gate. Signals: margin, seed stability (mean pairwise top-k overlap between
+surrogate runs), method agreement (native attributions versus the mean surrogate), ensemble
+disagreement and ensemble stability. `assess_reliability` scores with a logistic-regression
+meta-model when one is supplied (score = 1 minus predicted error risk; stable if the risk is at or
+below the fitted cutoff), otherwise the minimum of the three overlap signals against `min_score`.
+`fit_reliability_meta` fits the meta-model on validation signals and picks the cutoff that matches
+`review_budget`; the model is stored as plain JSON (`ReliabilityMetaModel.to_dict`/`from_dict`, no
+pickle). Unstable results carry keyed reasons.
+**Be able to explain:** what "stable" means in each of the two scoring modes. **Watch:** typed
+numbers: a fallback coefficient vector `(-1.0, -0.5, -0.5, 0.5, -0.5)` used when the validation data
+has a single class, `max_iter=1000`, a standard-deviation floor of `1e-6`, a clip at 60.0 in the
+logistic function, and the number 5 in an error message.
+
+### `explain.py` (160 lines)
+**Does:** `explain_applicant`, the entry point that returns one contract `Explanation` for one row:
+native attributions (or occlusion when the model has no contributions), one surrogate per entry of
+`policy.xai.lime_seeds`, the explanation-stability ensemble, then reliability. Raises
+`ExplanationInputError` unless the input has exactly one row and every model feature. The
+fallback `min_score` is `1 - policy.reliability.review_budget`, clamped to [0, 1].
+**Be able to explain:** which policy keys it reads (`xai.top_k`, `xai.lime_num_samples`,
+`xai.lime_seeds`, `reliability.review_budget`, `decision.approval_threshold`) and what the API
+(M4) must pass in. **Watch:** the model's stability ensemble is used only for members that support
+contributions; the disagreement count uses all members.
+
+### `evaluate.py` (139 lines)
+**Does:** a command-line tool: explains the first `--limit` rejected rows of a split (default 100)
+and writes `reports/xai_metrics.json` (reliability score summary, unstable share, agreement, reason
+counts, top-feature counts, latency). It reads thresholds and budgets from the bundle's own policy.
+**Watch:** the string `"per_model"` is typed into the output; `--limit` has a default of 100;
+nothing here has been run by M1.
+
+### `fairness.py` (222 lines)
+**Does:** `compute_fairness_audit`: for every protected feature in the schema, per group: size,
+approval rate and true-positive approval rate with Wilson intervals, a small-sample warning, and
+`find_robust_paths` on a capped, seeded sample of rejected rows to get a feasible-recourse rate and
+median effort. Across groups with enough rows it reports a disparate-impact ratio (lowest over
+highest approval rate) and gaps for equal opportunity, feasible-recourse rate and effort.
+**Be able to explain:** that the groups come from the schema, not from code; that this measures
+disparities and does not remove them. **Watch:** typed numbers: minimum reliable group size 30, 3
+bins for a numeric protected feature, default cap of 15 audited rejected rows per group, default
+seed 20261212.
+
+### `benchmarks.py` (715 lines)
+**Does:** the evaluation suite and `run_full_evaluation`, which loads a bundle and a test split,
+runs five checks and writes `metrics.json`, per-check JSON files and `report.md`. **E1:** validity
+of CredPath's best warranty path versus a naive path (margin set to 0) measured on the bundle's
+evaluation ensemble; raises `BenchmarkError` if that ensemble is empty. **E2:** error rate of the
+automatic decisions at the review budget, confidence-only versus confidence plus explanation
+signals, with Wilson intervals. **E3:** deletion test: change in risk when the top-k attributed
+features are set to a fill value versus k random features. **E4:** p50/p95 latency of the fast path
+(predict plus explain) and slow path (robust recourse), and peak memory. **E5:** calls
+`compute_fairness_audit`.
+**Be able to explain:** why E1 needs a separate evaluation ensemble (see `docs/warranty.md`).
+**Watch:** `plausibility_rate` in E1 is set to 1.0 whenever any path was found, not measured;
+default sample sizes (40, 120, 80, 30, 15, 15), seed 20261212, 500 bootstrap resamples and the
+coverage levels (0.50 to 1.00) are typed in the file; the E2 fallback blend is 0.5 of the margin
+rank plus 0.5 of the reliability rank; `ctypes` calls for Windows memory use. Nothing here has been
+run by M1, and no number from it should be quoted until `make report` produces it.
+
 ## `src/credpath/api/` (Member 4's code; not written or edited by M1)
 
 This is M4's code. M1 has not reviewed it and the lines below only say what the modules contain, from
@@ -251,6 +346,15 @@ from those settings.
 | `ml/ensemble.py` | TODO(lead) | TODO | TODO | |
 | `ml/train.py` | TODO(lead) | TODO | TODO | |
 | `ml/verify_bundle.py` | TODO(lead) | TODO | TODO | |
+| `xai/keys.py` | TODO(lead) | TODO | TODO | M3's code; AI-assisted, not yet human-skimmed |
+| `xai/emitted_keys.py` | TODO(lead) | TODO | TODO | M3's code; AI-assisted, not yet human-skimmed |
+| `xai/shap_explain.py` | TODO(lead) | TODO | TODO | M3's code; AI-assisted, not yet human-skimmed |
+| `xai/lime_explain.py` | TODO(lead) | TODO | TODO | M3's code; AI-assisted, not yet human-skimmed |
+| `xai/reliability.py` | TODO(lead) | TODO | TODO | M3's code; AI-assisted, not yet human-skimmed |
+| `xai/explain.py` | TODO(lead) | TODO | TODO | M3's code; AI-assisted, not yet human-skimmed |
+| `xai/evaluate.py` | TODO(lead) | TODO | TODO | M3's code; AI-assisted, not yet human-skimmed |
+| `xai/fairness.py` | TODO(lead) | TODO | TODO | M3's code; AI-assisted, not yet human-skimmed |
+| `xai/benchmarks.py` | TODO(lead) | TODO | TODO | M3's code; AI-assisted, not yet human-skimmed |
 | `api/main.py` | TODO(lead) | TODO | TODO | M4's code |
 | `api/run.py` | TODO(lead) | TODO | TODO | M4's code |
 | `api/settings.py` | TODO(lead) | TODO | TODO | M4's code |
