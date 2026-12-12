@@ -282,20 +282,38 @@ run by M1, and no number from it should be quoted until `make report` produces i
 ## `src/credpath/api/` (Member 4's code; not written or edited by M1)
 
 This is M4's code. M1 has not reviewed it and the lines below only say what the modules contain, from
-reading their routes and imports. It does not yet include `/v1/decisions` or `/v1/recourse`; recourse
-is not wired into the API. If you review it, `docs/api-integration.md` is the contract it must meet.
+reading their routes and imports. It now includes `/v1/decisions` and `/v1/recourse` (PR B); the
+contract they must meet is `docs/api-integration.md`.
 
-### `main.py` (77 lines)
-**Does:** `create_app(settings)` builds the FastAPI app with `GET /healthz`, `GET /readyz` (503 when
-the schema file cannot be read), `GET /version` and `GET /v1/schema` (returns the schema file, 503 if
-unavailable); a module-level `app` is created from settings read from the environment.
-**Be able to explain:** why `/readyz` depends on the schema file, and what is not there yet.
+### `main.py`
+**Does:** `create_app(settings)` builds the FastAPI app. At startup it loads the verified model bundle
+(`load_bundle`) once and builds the `RecourseService`; a load or verification failure is reported by
+`/readyz` rather than crashing. Routes: `GET /healthz`, `GET /readyz` (503 `service.not_ready` when the
+bundle is unavailable, and reports when no API key is configured), `GET /version`, `GET /v1/schema`
+(the bundle's `schema.yaml`, 503 `schema.not_available` if unavailable), `GET /v1/audit/verify`,
+`POST /v1/decisions` (fast path: scores via the `Predictor`, attaches recourse only when already
+cached) and `POST /v1/recourse` (runs the CPU-bound search in a worker thread). Request bodies are
+validated against the bundle's schema at runtime (`extra="forbid"`, bounds from the schema) with a
+body-size limit; errors are keyed `{key, params}` and never echo applicant values. CORS origins, the
+API key and the bundle path come from configuration or environment variables.
+**Be able to explain:** why the bundle loads once at startup, why `/v1/decisions` never waits for a
+search, and why errors carry keys and not prose.
 
-### `settings.py` (70 lines) and `run.py` (19 lines)
-**Does:** `settings.py` defines `AppSettings` and loads the YAML configuration (strict key set: service name,
-version, host, port, schema path); `load_settings_from_env` reads the config file's location from the
-`CREDPATH_CONFIG` environment variable; `run.py` starts the app with `uvicorn` using the host and port
-from those settings.
+### `settings.py` and `run.py`
+**Does:** `settings.py` defines `AppSettings` and loads the YAML configuration (strict key set: service
+name, version, host, port, bundle directory, body limit, cache size); `load_settings_from_env` reads the
+config file's location from the `CREDPATH_CONFIG` environment variable, and host, port, CORS origins,
+the API key and the bundle directory can each be overridden by an environment variable. `run.py` starts
+the app with `uvicorn` using the host and port from those settings.
+
+### `audit.py`
+**Does:** an append-only in-memory hash chain for the audit trail. Each entry stores the hash of the
+previous entry, so removing, reordering or altering any entry breaks the chain and `verify()` reports
+the first broken index. Entries carry decision metadata and an input hash only — never raw applicant
+values. The chain is intentionally not persisted: the free deploy host has an ephemeral filesystem, and
+durable storage is a later concern.
+**Be able to explain:** what the chain detects and what it does not (it detects tampering, it does not
+prevent a privileged rewrite of the whole chain).
 
 ## Outside `src/` (read these too)
 
@@ -358,3 +376,4 @@ from those settings.
 | `api/main.py` | TODO(lead) | TODO | TODO | M4's code |
 | `api/run.py` | TODO(lead) | TODO | TODO | M4's code |
 | `api/settings.py` | TODO(lead) | TODO | TODO | M4's code |
+| `api/audit.py` | TODO(lead) | TODO | TODO | M4's code |

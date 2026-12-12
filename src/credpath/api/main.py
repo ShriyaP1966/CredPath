@@ -294,7 +294,7 @@ def create_app(
                 clock().isoformat(),
                 AuditEventType.DECISION.value,
                 input_hash=input_hash,
-                metadata={"outcome": "derived_feature_failed"},
+                metadata={"failure": "derived_feature_failed"},
             )
             return _keyed_error(_SERVER_ERROR, "error.derived_feature_failed")
         except PredictorOutputError:
@@ -302,7 +302,7 @@ def create_app(
                 clock().isoformat(),
                 AuditEventType.DECISION.value,
                 input_hash=input_hash,
-                metadata={"outcome": "model_output_invalid"},
+                metadata={"failure": "model_output_invalid"},
             )
             return _keyed_error(_SERVER_ERROR, "error.model_output_invalid")
 
