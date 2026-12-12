@@ -1,58 +1,10 @@
 import { useTranslation } from 'react-i18next';
 
-const TRUST_ITEMS = ['warranty', 'reliability', 'auditChain', 'fairness'] as const;
+const TRUST_ITEMS = ['reliability', 'auditChain', 'fairness'] as const;
 type TrustItem = (typeof TRUST_ITEMS)[number];
 
 function TrustMicroVisual({ item }: { item: TrustItem }) {
   switch (item) {
-    case 'warranty':
-      return (
-        <svg
-          aria-hidden="true"
-          viewBox="0 0 220 56"
-          className="h-12 w-full max-w-[200px]"
-          fill="none"
-        >
-          <rect
-            x="10"
-            y="22"
-            width="200"
-            height="12"
-            rx="6"
-            fill="var(--cp-color-surface)"
-            stroke="var(--cp-color-line-strong)"
-            strokeWidth="1.25"
-          />
-          <rect
-            x="124"
-            y="23"
-            width="52"
-            height="10"
-            rx="5"
-            fill="var(--cp-color-mint)"
-            fillOpacity="0.45"
-          />
-          <rect x="11" y="23" width="139" height="10" rx="5" fill="var(--cp-color-brand)" />
-          <line
-            x1="150"
-            y1="14"
-            x2="150"
-            y2="42"
-            stroke="var(--cp-color-brand)"
-            strokeWidth="2"
-            strokeLinecap="round"
-          />
-          <circle
-            cx="150"
-            cy="28"
-            r="5"
-            fill="var(--cp-color-surface)"
-            stroke="var(--cp-color-brand)"
-            strokeWidth="2.25"
-          />
-        </svg>
-      );
-
     case 'reliability':
       return (
         <svg
@@ -284,14 +236,14 @@ export function TrustBentoGrid() {
   return (
     <section
       aria-labelledby="trust-heading"
-      className="-mx-[var(--cp-space-gutter)] border-y border-line bg-surface-subtle px-[var(--cp-space-gutter)] py-10 sm:py-12"
+      className="-mx-[var(--cp-space-gutter)] border-y border-line bg-surface-subtle px-[var(--cp-space-gutter)] py-8 sm:py-10"
     >
       <div className="mx-auto max-w-[var(--cp-container-max)] space-y-6">
         <h2 id="trust-heading" className="text-2xl font-semibold text-ink">
           {t('home.trust.title')}
         </h2>
 
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className="grid gap-4 md:grid-cols-3">
           {TRUST_ITEMS.map((item) => (
             <div
               key={item}

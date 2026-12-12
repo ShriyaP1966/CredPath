@@ -68,13 +68,14 @@ export interface WarrantyBadgeProps {
   level: WarrantyLevel;
   score: number;
   ci?: [number, number];
+  infoOnly?: boolean;
 }
 
 /**
  * Conveys warranty reliability with icon + text + color, plus an accessible
  * disclosure popover (closes on Escape and returns focus to the trigger).
  */
-export function WarrantyBadge({ level, score, ci }: WarrantyBadgeProps) {
+export function WarrantyBadge({ level, score, ci, infoOnly = false }: WarrantyBadgeProps) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const popoverId = useId();
@@ -117,17 +118,27 @@ export function WarrantyBadge({ level, score, ci }: WarrantyBadgeProps) {
         aria-expanded={open}
         aria-controls={popoverId}
         onClick={() => setOpen((prev) => !prev)}
-        className={`inline-flex min-h-11 items-center gap-2 rounded-pill border px-3 py-1.5 text-sm font-medium transition-[background-color,border-color,color] duration-200 ease-out ${WARRANTY_STYLES[level]}`}
+        className={
+          infoOnly
+            ? 'inline-flex min-h-11 items-center rounded-control px-2 text-xs font-semibold text-brand underline underline-offset-4 hover:text-brand-strong'
+            : `inline-flex min-h-11 items-center gap-2 rounded-pill border px-3 py-1.5 text-sm font-medium transition-[background-color,border-color,color] duration-200 ease-out ${WARRANTY_STYLES[level]}`
+        }
       >
-        <WarrantyIcon level={level} />
-        <span>
-          {hasCi
-            ? t(`warranty.${level}.label`, { percent, low, high })
-            : t(`warranty.${level}.labelPending`)}
-        </span>
-        <span aria-hidden="true" className="text-xs underline">
-          {t('warranty.infoTrigger')}
-        </span>
+        {infoOnly ? (
+          <span>{t('warranty.infoTrigger')}</span>
+        ) : (
+          <>
+            <WarrantyIcon level={level} />
+            <span>
+              {hasCi
+                ? t(`warranty.${level}.label`, { percent, low, high })
+                : t(`warranty.${level}.labelPending`)}
+            </span>
+            <span aria-hidden="true" className="text-xs underline">
+              {t('warranty.infoTrigger')}
+            </span>
+          </>
+        )}
       </button>
 
       {open ? (

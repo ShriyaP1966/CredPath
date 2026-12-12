@@ -30,14 +30,14 @@ export function LanguageSwitcher({ tone = 'light' }: { tone?: 'light' | 'dark' }
             onClick={() => {
               void i18n.changeLanguage(language);
             }}
-            className={`inline-flex min-h-11 min-w-11 items-center justify-center rounded-pill border px-3 text-sm font-medium transition-colors ${
+            className={`inline-flex min-h-11 min-w-11 items-center justify-center rounded-pill px-3 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus ${
               isActive
                 ? isDark
-                  ? 'border-brand bg-chrome-active text-on-chrome'
-                  : 'border-brand bg-surface text-ink'
+                  ? 'bg-chrome-active font-semibold text-on-chrome'
+                  : 'bg-surface font-semibold text-ink'
                 : isDark
-                  ? 'border-transparent text-on-chrome/80 hover:bg-chrome-active/60 hover:text-on-chrome'
-                  : 'border-transparent text-ink-muted hover:bg-surface hover:text-ink'
+                  ? 'text-on-chrome/80 hover:bg-chrome-active/60 hover:text-on-chrome'
+                  : 'text-ink-muted hover:bg-surface hover:text-ink'
             }`}
           >
             {t(LANGUAGE_LABEL_KEYS[language])}

@@ -79,13 +79,9 @@ describe('application shell', () => {
       screen.queryByText(/Demo mode: public\/synthetic applicants only/i),
     ).not.toBeInTheDocument();
 
-    const tryDemo = within(banner).getByRole('link', { name: 'Try the demo' });
     const languageGroup = within(banner).getByRole('group', { name: 'Language' });
     const themeGroup = within(banner).getByRole('group', { name: 'Theme' });
 
-    expect(
-      tryDemo.compareDocumentPosition(languageGroup) & Node.DOCUMENT_POSITION_FOLLOWING,
-    ).toBeTruthy();
     expect(
       languageGroup.compareDocumentPosition(themeGroup) & Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();

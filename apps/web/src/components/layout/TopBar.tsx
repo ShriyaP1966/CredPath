@@ -7,7 +7,7 @@ import { LanguageSwitcher } from './LanguageSwitcher';
 import { ThemeToggle } from './ThemeToggle';
 
 const NAV_LINK_BASE =
-  'inline-flex min-h-11 items-center border-b-2 px-3 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus';
+  'inline-flex min-h-11 items-center border-b-2 px-3 text-base font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus';
 const NAV_LINK_ACTIVE = 'border-brand text-on-chrome font-semibold';
 const NAV_LINK_IDLE =
   'border-transparent text-on-chrome/80 hover:border-chrome-border hover:text-on-chrome';
@@ -57,7 +57,7 @@ export function TopBar() {
           className="inline-flex min-h-11 items-center rounded-control"
         >
           <span className="hidden sm:inline-flex">
-            <Wordmark tone="dark" />
+            <Wordmark tone="dark" size="standard" />
           </span>
           <span className="sm:hidden">
             <BrandMark tone="dark" size="standard" />
@@ -93,12 +93,6 @@ export function TopBar() {
         </nav>
 
         <div className="ms-auto flex items-center gap-2">
-          <Link
-            to="/demo"
-            className="hidden min-h-11 items-center rounded-pill bg-brand px-4 text-sm font-semibold text-on-brand transition-colors hover:bg-brand-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus sm:inline-flex"
-          >
-            {t('shell.tryDemo')}
-          </Link>
           <div className="hidden sm:block">
             <LanguageSwitcher tone="dark" />
           </div>
@@ -159,12 +153,6 @@ export function TopBar() {
               </ul>
             </nav>
             <div className="mt-3 flex flex-wrap items-center gap-2">
-              <Link
-                to="/demo"
-                className="inline-flex min-h-11 flex-1 items-center justify-center rounded-pill bg-brand px-4 text-sm font-semibold text-on-brand transition-colors hover:bg-brand-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
-              >
-                {t('shell.tryDemo')}
-              </Link>
               <LanguageSwitcher tone="dark" />
               <ThemeToggle />
             </div>

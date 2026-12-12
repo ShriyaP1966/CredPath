@@ -3,8 +3,10 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { credPathApi } from '../api/client';
 import { CREDPATH_STATUSES, type CredPathStatus } from '../domain/status';
+import { DEMO_FEASIBLE_REPORT } from '../data/demoSample';
 import { StatusBadge } from '../components/status/StatusBadge';
 import { LoadingSkeleton } from '../components/ui/LoadingSkeleton';
+import { WarrantyBadge } from '../components/ui/WarrantyBadge';
 import { TrustBentoGrid } from '../components/home/TrustBentoGrid';
 
 const PROCESS_STEPS = ['one', 'two', 'three'] as const;
@@ -15,11 +17,6 @@ const STATUS_TOP_BORDER: Record<CredPathStatus, string> = {
   rejected_with_path: 'border-t-status-rejected-with-path-border',
   rejected_no_path: 'border-t-status-rejected-no-path-border',
 };
-const LINK_CARDS = [
-  { to: '/check', titleKey: 'shell.nav.check', bodyKey: 'home.links.checkBody' },
-  { to: '/console', titleKey: 'shell.nav.console', bodyKey: 'home.links.consoleBody' },
-  { to: '/evidence', titleKey: 'shell.nav.evidence', bodyKey: 'home.links.evidenceBody' },
-] as const;
 
 export function HomePage() {
   const { t } = useTranslation();
@@ -39,8 +36,12 @@ export function HomePage() {
     enabled: Boolean(sampleDecisionId),
   });
 
-  const preview = previewQuery.data;
-  const previewPath = preview?.recourse_paths[0];
+  const isUsingDemoFallback =
+    !samplesQuery.isLoading &&
+    !previewQuery.isLoading &&
+    (samplesQuery.isError || previewQuery.isError || !previewQuery.data);
+  const activePreview = previewQuery.data ?? (isUsingDemoFallback ? DEMO_FEASIBLE_REPORT : undefined);
+  const previewPath = activePreview?.recourse_paths[0];
   const warrantyPercent = previewPath ? Math.round(previewPath.warranty_score * 100) : undefined;
   const warrantyLow =
     previewPath?.warranty_ci !== undefined
@@ -65,9 +66,9 @@ export function HomePage() {
   };
 
   return (
-    <div className="mx-auto max-w-[var(--cp-container-max)] space-y-14 py-8 sm:py-12">
+    <div className="mx-auto max-w-[var(--cp-container-max)] space-y-[var(--cp-space-section)] py-[var(--cp-space-page-y)] sm:py-8">
       {/* Hero + live preview card */}
-      <section aria-labelledby="hero-heading" className="grid gap-8 lg:grid-cols-12 lg:items-start">
+      <section aria-labelledby="hero-heading" className="grid gap-8 lg:grid-cols-12 lg:items-center">
         <div className="space-y-5 lg:col-span-7">
           <p className="text-xs font-semibold uppercase tracking-[0.06em] text-brand">
             {t('home.eyebrow')}
@@ -118,35 +119,49 @@ export function HomePage() {
                 {t('home.preview.title')}
               </h2>
             </div>
-            <span className="rounded-pill bg-surface-subtle px-2.5 py-1 text-[11px] font-semibold text-ink-muted">
-              {t('shell.demoMode')}
+            <span className="rounded-badge border border-line bg-surface-subtle px-2.5 py-1 text-xs font-semibold text-ink-muted">
+              {isUsingDemoFallback ? t('shell.demoMode') : t('home.preview.liveBadge')}
             </span>
           </div>
 
           {samplesQuery.isLoading || previewQuery.isLoading ? (
             <LoadingSkeleton lines={3} className="mt-4" />
-          ) : samplesQuery.isError || previewQuery.isError ? (
-            <div className="mt-4 space-y-2">
-              <p className="text-sm text-ink-muted">{t('home.preview.unavailable')}</p>
-              <button
-                type="button"
-                onClick={() => {
-                  void samplesQuery.refetch();
-                  if (sampleDecisionId) {
-                    void previewQuery.refetch();
-                  }
-                }}
-                className="inline-flex min-h-11 items-center rounded-control border border-line-strong px-3 text-sm font-medium text-ink hover:bg-canvas"
-              >
-                {t('common.retry')}
-              </button>
-            </div>
-          ) : preview ? (
+          ) : activePreview ? (
             <div className="mt-4 space-y-4">
-              <StatusBadge status={preview.status} />
-              <p className="text-sm text-ink-muted">
-                {t(preview.summary_key, preview.summary_params ?? {})}
-              </p>
+              {previewPath ? (
+                <div className="rounded-control border border-brand/30 bg-mint-soft p-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <p className="text-xs font-semibold uppercase tracking-[0.06em] text-brand">
+                      {t('home.trust.warranty.title')}
+                    </p>
+                    <WarrantyBadge
+                      level={previewPath.warranty_level}
+                      score={previewPath.warranty_score}
+                      ci={previewPath.warranty_ci}
+                      infoOnly
+                    />
+                  </div>
+                  <p className="mt-1 text-lg font-bold text-ink">
+                    {warrantyPercent !== undefined &&
+                    warrantyLow !== undefined &&
+                    warrantyHigh !== undefined
+                      ? t('home.preview.warranty', {
+                          percent: warrantyPercent,
+                          low: warrantyLow,
+                          high: warrantyHigh,
+                        })
+                      : t('home.preview.warrantyPending')}
+                  </p>
+                  <p className="mt-1 text-sm text-ink-muted">{t('home.trust.warranty.body')}</p>
+                </div>
+              ) : null}
+
+              <div className="flex flex-wrap items-center gap-2">
+                <StatusBadge status={activePreview.status} />
+                <p className="text-sm text-ink-muted">
+                  {t(activePreview.summary_key, activePreview.summary_params ?? {})}
+                </p>
+              </div>
 
               {previewPath ? (
                 <div className="rounded-control border border-line bg-canvas p-3">
@@ -164,37 +179,30 @@ export function HomePage() {
                     ))}
                   </ol>
                   <p className="mt-2 text-xs text-ink-muted">
-                    {t('home.preview.pathCount', { count: preview.recourse_paths.length })}
+                    {t('home.preview.pathCount', { count: activePreview.recourse_paths.length })}
                   </p>
                 </div>
               ) : null}
 
-              {previewPath ? (
-                <p className="inline-flex flex-wrap items-center gap-2 rounded-pill bg-mint px-3 py-1.5 text-sm font-semibold text-on-mint">
-                  {warrantyPercent !== undefined &&
-                  warrantyLow !== undefined &&
-                  warrantyHigh !== undefined
-                    ? t('home.preview.warranty', {
-                        percent: warrantyPercent,
-                        low: warrantyLow,
-                        high: warrantyHigh,
-                      })
-                    : t('home.preview.warrantyPending')}
-                </p>
-              ) : null}
-
               <p className="text-xs text-ink-subtle">{t('home.preview.sampleDisclaimer')}</p>
 
-              <Link
-                to={`/report/${encodeURIComponent(preview.id)}`}
-                className="inline-flex min-h-11 items-center text-sm font-semibold text-brand underline underline-offset-4"
-              >
-                {t('home.preview.viewReport')}
-              </Link>
+              {!isUsingDemoFallback ? (
+                <Link
+                  to={`/report/${encodeURIComponent(activePreview.id)}`}
+                  className="inline-flex min-h-11 items-center text-sm font-semibold text-brand underline underline-offset-4"
+                >
+                  {t('home.preview.viewReport')}
+                </Link>
+              ) : (
+                <Link
+                  to="/demo"
+                  className="inline-flex min-h-11 items-center text-sm font-semibold text-brand underline underline-offset-4"
+                >
+                  {t('home.preview.viewReport')}
+                </Link>
+              )}
             </div>
-          ) : (
-            <p className="mt-4 text-sm text-ink-muted">{t('home.preview.empty')}</p>
-          )}
+          ) : null}
         </aside>
       </section>
 
@@ -224,11 +232,11 @@ export function HomePage() {
         <h2 id="steps-heading" className="text-2xl font-semibold text-ink">
           {t('home.steps.title')}
         </h2>
-        <ol className="divide-y divide-line border-y border-line">
+        <ol className="grid gap-6 border-y border-line py-6 md:grid-cols-3 md:gap-0 md:divide-x md:divide-line">
           {PROCESS_STEPS.map((stepKey, index) => (
             <li
               key={stepKey}
-              className="flex flex-col gap-2 py-5 sm:flex-row sm:items-baseline sm:gap-6"
+              className="flex flex-col gap-2 md:px-6 md:first:ps-0 md:last:pe-0"
             >
               <span className="shrink-0 font-mono text-2xl font-bold tabular-nums text-brand">
                 {String(index + 1).padStart(2, '0')}
@@ -237,44 +245,15 @@ export function HomePage() {
                 <h3 className="text-base font-semibold text-ink">
                   {t(`home.steps.${stepKey}.title`)}
                 </h3>
-                <p className="max-w-3xl text-sm text-ink-muted">{t(`home.steps.${stepKey}.body`)}</p>
+                <p className="text-sm text-ink-muted">{t(`home.steps.${stepKey}.body`)}</p>
               </div>
             </li>
           ))}
         </ol>
       </section>
 
-      {/* Built to be checked 2x2 Bento Grid */}
+      {/* Built to be checked 3-card Bento Grid */}
       <TrustBentoGrid />
-
-      {/* Full-card link targets */}
-      <section aria-labelledby="links-heading" className="space-y-4">
-        <h2 id="links-heading" className="text-2xl font-semibold text-ink">
-          {t('home.links.title')}
-        </h2>
-        <div className="grid gap-4 sm:grid-cols-3">
-          {LINK_CARDS.map((card) => (
-            <Link
-              key={card.to}
-              to={card.to}
-              className="group flex flex-col justify-between rounded-card border border-line bg-surface p-5 shadow-card transition-[border-color,background-color] duration-150 ease-out hover:border-brand hover:bg-mint-soft"
-            >
-              <div>
-                <h3 className="text-base font-semibold text-ink group-hover:text-brand">
-                  {t(card.titleKey)}
-                </h3>
-                <p className="mt-1.5 text-sm text-ink-muted">{t(card.bodyKey)}</p>
-              </div>
-              <span
-                aria-hidden="true"
-                className="mt-4 inline-flex items-center text-sm font-semibold text-brand transition-transform duration-150 ease-out group-hover:translate-x-[3px] motion-reduce:transition-none motion-reduce:group-hover:translate-x-0"
-              >
-                {t('home.preview.stepArrow')}
-              </span>
-            </Link>
-          ))}
-        </div>
-      </section>
     </div>
   );
 }
