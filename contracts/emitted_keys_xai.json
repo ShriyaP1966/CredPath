@@ -1,0 +1,26 @@
+{
+  "keys": {
+    "explanation.reason.low_ensemble_stability": {
+      "meaning": "the top features change across the explanation-stability ensemble",
+      "params": [
+        "score",
+        "min_score"
+      ]
+    },
+    "explanation.reason.low_method_agreement": {
+      "meaning": "native attributions and the local surrogate rank different features highest",
+      "params": [
+        "score",
+        "min_score"
+      ]
+    },
+    "explanation.reason.low_seed_stability": {
+      "meaning": "the local surrogate disagrees with itself across perturbation seeds",
+      "params": [
+        "score",
+        "min_score"
+      ]
+    }
+  },
+  "source": "credpath.xai.keys.REGISTRY"
+}

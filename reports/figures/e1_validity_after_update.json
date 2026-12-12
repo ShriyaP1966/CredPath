@@ -1,0 +1,33 @@
+{
+  "credpath_warranty": {
+    "eval_validity_ci": [
+      0.8114,
+      0.9376
+    ],
+    "eval_validity_mean": 0.8773,
+    "mean_runtime_ms": 177.85,
+    "mean_sparsity": 1.6364,
+    "median_cost": 0.2866,
+    "n_applicants": 40,
+    "n_with_path": 22,
+    "path_found_rate": 0.55,
+    "plausibility_rate": 1.0
+  },
+  "eval_approval_bar": 0.28,
+  "n_evaluation_models": 20,
+  "naive_nearest_boundary": {
+    "eval_validity_ci": [
+      0.6647,
+      0.8659
+    ],
+    "eval_validity_mean": 0.7727,
+    "mean_runtime_ms": 78.1,
+    "mean_sparsity": 1.2273,
+    "median_cost": 0.102,
+    "n_applicants": 40,
+    "n_with_path": 22,
+    "path_found_rate": 0.55,
+    "plausibility_rate": 1.0
+  },
+  "validity_gain": 0.1046
+}

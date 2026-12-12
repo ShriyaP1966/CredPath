@@ -1,0 +1,66 @@
+dataset_id: taiwan_default
+source:
+  kind: ucimlrepo
+  ucimlrepo_id: 350
+  cache_path: data/raw/taiwan_default.parquet
+  rename_columns:
+    X1: LIMIT_BAL
+    X2: SEX
+    X3: EDUCATION
+    X4: MARRIAGE
+    X5: AGE
+    X6: PAY_0
+    X7: PAY_2
+    X8: PAY_3
+    X9: PAY_4
+    X10: PAY_5
+    X11: PAY_6
+    X12: BILL_AMT1
+    X13: BILL_AMT2
+    X14: BILL_AMT3
+    X15: BILL_AMT4
+    X16: BILL_AMT5
+    X17: BILL_AMT6
+    X18: PAY_AMT1
+    X19: PAY_AMT2
+    X20: PAY_AMT3
+    X21: PAY_AMT4
+    X22: PAY_AMT5
+    X23: PAY_AMT6
+    Y: default_payment_next_month
+target:
+  column: default_payment_next_month
+  positive_label: 1
+splits:
+  train: 0.60
+  validation: 0.20
+  test: 0.20
+  seed: 20261212
+  output_dir: data/processed/taiwan_default
+schema_path: configs/schemas/taiwan_default.schema.yaml
+id_column: ID
+protected_columns:
+  - SEX
+  - EDUCATION
+  - MARRIAGE
+  - AGE
+training:
+  background_sample_size: 1000
+  calibration_method: isotonic
+  warranty_seed_base: 1000
+  evaluation_seed_base: 2000
+  stability_seed_base: 3000
+  lgbm_params:
+    objective: binary
+    n_estimators: 120
+    learning_rate: 0.05
+    num_leaves: 31
+    min_child_samples: 25
+    subsample: 0.85
+    subsample_freq: 1
+    colsample_bytree: 0.85
+  jitter:
+    num_leaves_delta: [-6, 6]
+    learning_rate_scale: [0.85, 1.15]
+    colsample_bytree_delta: [-0.10, 0.05]
+    min_child_samples_delta: [-5, 10]

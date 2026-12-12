@@ -1,0 +1,428 @@
+{
+  "by_attribute": {
+    "AGE": {
+      "disparate_impact": 0.9453,
+      "equal_opportunity_gap": 0.0291,
+      "feature_type": "numeric",
+      "groups": [
+        {
+          "approval_ci": [
+            0.7166,
+            0.7538
+          ],
+          "approval_rate": 0.7356,
+          "favorable_n": 1676,
+          "feasible_recourse_ci": [
+            0.1518,
+            0.5829
+          ],
+          "feasible_recourse_rate": 0.3333,
+          "group": "(20.999, 30.0]",
+          "median_recourse_effort": 0.3372,
+          "n": 2160,
+          "recourse_audited_n": 15,
+          "rejected_n": 571,
+          "small_sample_warning": false,
+          "tpr_ci": [
+            0.8112,
+            0.8472
+          ],
+          "true_positive_approval_rate": 0.83
+        },
+        {
+          "approval_ci": [
+            0.75,
+            0.7872
+          ],
+          "approval_rate": 0.7691,
+          "favorable_n": 1565,
+          "feasible_recourse_ci": [
+            0.2481,
+            0.6988
+          ],
+          "feasible_recourse_rate": 0.4667,
+          "group": "(30.0, 39.0]",
+          "median_recourse_effort": 0.3547,
+          "n": 1975,
+          "recourse_audited_n": 15,
+          "rejected_n": 456,
+          "small_sample_warning": false,
+          "tpr_ci": [
+            0.8333,
+            0.8685
+          ],
+          "true_positive_approval_rate": 0.8518
+        },
+        {
+          "approval_ci": [
+            0.7064,
+            0.7468
+          ],
+          "approval_rate": 0.7271,
+          "favorable_n": 1432,
+          "feasible_recourse_ci": [
+            0.1518,
+            0.5829
+          ],
+          "feasible_recourse_rate": 0.3333,
+          "group": "(39.0, 74.0]",
+          "median_recourse_effort": 0.3368,
+          "n": 1865,
+          "recourse_audited_n": 15,
+          "rejected_n": 509,
+          "small_sample_warning": false,
+          "tpr_ci": [
+            0.802,
+            0.8415
+          ],
+          "true_positive_approval_rate": 0.8226
+        }
+      ],
+      "recourse_feasible_rate_gap": 0.1333,
+      "recourse_median_effort_gap": 0.018
+    },
+    "EDUCATION": {
+      "disparate_impact": 0.7841,
+      "equal_opportunity_gap": 0.1165,
+      "feature_type": "categorical",
+      "groups": [
+        {
+          "approval_ci": [
+            0.3424,
+            1.0
+          ],
+          "approval_rate": 1.0,
+          "favorable_n": 2,
+          "feasible_recourse_ci": null,
+          "feasible_recourse_rate": null,
+          "group": "0",
+          "median_recourse_effort": null,
+          "n": 2,
+          "recourse_audited_n": 0,
+          "rejected_n": 0,
+          "small_sample_warning": true,
+          "tpr_ci": [
+            0.3424,
+            1.0
+          ],
+          "true_positive_approval_rate": 1.0
+        },
+        {
+          "approval_ci": [
+            0.7506,
+            0.7868
+          ],
+          "approval_rate": 0.7692,
+          "favorable_n": 1661,
+          "feasible_recourse_ci": [
+            0.1518,
+            0.5829
+          ],
+          "feasible_recourse_rate": 0.3333,
+          "group": "1",
+          "median_recourse_effort": 0.2364,
+          "n": 2084,
+          "recourse_audited_n": 15,
+          "rejected_n": 481,
+          "small_sample_warning": false,
+          "tpr_ci": [
+            0.8378,
+            0.8716
+          ],
+          "true_positive_approval_rate": 0.8555
+        },
+        {
+          "approval_ci": [
+            0.7174,
+            0.75
+          ],
+          "approval_rate": 0.734,
+          "favorable_n": 2168,
+          "feasible_recourse_ci": [
+            0.4171,
+            0.8482
+          ],
+          "feasible_recourse_rate": 0.6667,
+          "group": "2",
+          "median_recourse_effort": 0.3372,
+          "n": 2820,
+          "recourse_audited_n": 15,
+          "rejected_n": 750,
+          "small_sample_warning": false,
+          "tpr_ci": [
+            0.8096,
+            0.8415
+          ],
+          "true_positive_approval_rate": 0.8261
+        },
+        {
+          "approval_ci": [
+            0.6817,
+            0.7378
+          ],
+          "approval_rate": 0.7106,
+          "favorable_n": 761,
+          "feasible_recourse_ci": [
+            0.1518,
+            0.5829
+          ],
+          "feasible_recourse_rate": 0.3333,
+          "group": "3",
+          "median_recourse_effort": 0.39,
+          "n": 1002,
+          "recourse_audited_n": 15,
+          "rejected_n": 290,
+          "small_sample_warning": false,
+          "tpr_ci": [
+            0.7828,
+            0.8383
+          ],
+          "true_positive_approval_rate": 0.8121
+        },
+        {
+          "approval_ci": [
+            0.7578,
+            0.9676
+          ],
+          "approval_rate": 0.9062,
+          "favorable_n": 28,
+          "feasible_recourse_ci": [
+            0.2077,
+            0.9385
+          ],
+          "feasible_recourse_rate": 0.6667,
+          "group": "4",
+          "median_recourse_effort": 0.2364,
+          "n": 32,
+          "recourse_audited_n": 3,
+          "rejected_n": 3,
+          "small_sample_warning": false,
+          "tpr_ci": [
+            0.7735,
+            0.9802
+          ],
+          "true_positive_approval_rate": 0.9286
+        },
+        {
+          "approval_ci": [
+            0.6746,
+            0.8958
+          ],
+          "approval_rate": 0.8085,
+          "favorable_n": 42,
+          "feasible_recourse_ci": [
+            0.565,
+            0.9801
+          ],
+          "feasible_recourse_rate": 0.8889,
+          "group": "5",
+          "median_recourse_effort": 0.2866,
+          "n": 47,
+          "recourse_audited_n": 9,
+          "rejected_n": 9,
+          "small_sample_warning": false,
+          "tpr_ci": [
+            0.694,
+            0.9168
+          ],
+          "true_positive_approval_rate": 0.8333
+        },
+        {
+          "approval_ci": [
+            0.4974,
+            0.9182
+          ],
+          "approval_rate": 0.7692,
+          "favorable_n": 11,
+          "feasible_recourse_ci": [
+            0.0615,
+            0.7923
+          ],
+          "feasible_recourse_rate": 0.3333,
+          "group": "6",
+          "median_recourse_effort": 0.4675,
+          "n": 13,
+          "recourse_audited_n": 3,
+          "rejected_n": 3,
+          "small_sample_warning": true,
+          "tpr_ci": [
+            0.523,
+            0.9486
+          ],
+          "true_positive_approval_rate": 0.8182
+        }
+      ],
+      "recourse_feasible_rate_gap": 0.5556,
+      "recourse_median_effort_gap": 0.1536
+    },
+    "MARRIAGE": {
+      "disparate_impact": 0.9616,
+      "equal_opportunity_gap": 0.0135,
+      "feature_type": "categorical",
+      "groups": [
+        {
+          "approval_ci": [
+            0.3542,
+            0.8794
+          ],
+          "approval_rate": 0.6667,
+          "favorable_n": 8,
+          "feasible_recourse_ci": [
+            0.0,
+            0.5615
+          ],
+          "feasible_recourse_rate": 0.0,
+          "group": "0",
+          "median_recourse_effort": null,
+          "n": 9,
+          "recourse_audited_n": 3,
+          "rejected_n": 3,
+          "small_sample_warning": true,
+          "tpr_ci": [
+            0.4093,
+            0.9285
+          ],
+          "true_positive_approval_rate": 0.75
+        },
+        {
+          "approval_ci": [
+            0.7149,
+            0.7483
+          ],
+          "approval_rate": 0.7319,
+          "favorable_n": 2078,
+          "feasible_recourse_ci": [
+            0.1518,
+            0.5829
+          ],
+          "feasible_recourse_rate": 0.3333,
+          "group": "1",
+          "median_recourse_effort": 0.3388,
+          "n": 2712,
+          "recourse_audited_n": 15,
+          "rejected_n": 727,
+          "small_sample_warning": false,
+          "tpr_ci": [
+            0.8129,
+            0.8452
+          ],
+          "true_positive_approval_rate": 0.8296
+        },
+        {
+          "approval_ci": [
+            0.7389,
+            0.7686
+          ],
+          "approval_rate": 0.754,
+          "favorable_n": 2536,
+          "feasible_recourse_ci": [
+            0.2481,
+            0.6988
+          ],
+          "feasible_recourse_rate": 0.4667,
+          "group": "2",
+          "median_recourse_effort": 0.3368,
+          "n": 3212,
+          "recourse_audited_n": 15,
+          "rejected_n": 790,
+          "small_sample_warning": false,
+          "tpr_ci": [
+            0.8247,
+            0.8533
+          ],
+          "true_positive_approval_rate": 0.8395
+        },
+        {
+          "approval_ci": [
+            0.6467,
+            0.8473
+          ],
+          "approval_rate": 0.7612,
+          "favorable_n": 51,
+          "feasible_recourse_ci": [
+            0.1982,
+            0.6425
+          ],
+          "feasible_recourse_rate": 0.4,
+          "group": "3",
+          "median_recourse_effort": 0.3886,
+          "n": 67,
+          "recourse_audited_n": 15,
+          "rejected_n": 16,
+          "small_sample_warning": false,
+          "tpr_ci": [
+            0.7199,
+            0.9183
+          ],
+          "true_positive_approval_rate": 0.8431
+        }
+      ],
+      "recourse_feasible_rate_gap": 0.1333,
+      "recourse_median_effort_gap": 0.0518
+    },
+    "SEX": {
+      "disparate_impact": 0.9507,
+      "equal_opportunity_gap": 0.0158,
+      "feature_type": "categorical",
+      "groups": [
+        {
+          "approval_ci": [
+            0.7032,
+            0.7391
+          ],
+          "approval_rate": 0.7215,
+          "favorable_n": 1791,
+          "feasible_recourse_ci": [
+            0.1518,
+            0.5829
+          ],
+          "feasible_recourse_rate": 0.3333,
+          "group": "1",
+          "median_recourse_effort": 0.4404,
+          "n": 2395,
+          "recourse_audited_n": 15,
+          "rejected_n": 667,
+          "small_sample_warning": false,
+          "tpr_ci": [
+            0.807,
+            0.8421
+          ],
+          "true_positive_approval_rate": 0.8252
+        },
+        {
+          "approval_ci": [
+            0.7447,
+            0.7726
+          ],
+          "approval_rate": 0.7589,
+          "favorable_n": 2882,
+          "feasible_recourse_ci": [
+            0.3012,
+            0.7519
+          ],
+          "feasible_recourse_rate": 0.5333,
+          "group": "2",
+          "median_recourse_effort": 0.2364,
+          "n": 3605,
+          "recourse_audited_n": 15,
+          "rejected_n": 869,
+          "small_sample_warning": false,
+          "tpr_ci": [
+            0.8273,
+            0.854
+          ],
+          "true_positive_approval_rate": 0.8411
+        }
+      ],
+      "recourse_feasible_rate_gap": 0.2,
+      "recourse_median_effort_gap": 0.204
+    }
+  },
+  "min_reliable_group_n": 30,
+  "protected_attributes": [
+    "SEX",
+    "EDUCATION",
+    "MARRIAGE",
+    "AGE"
+  ]
+}

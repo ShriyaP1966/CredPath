@@ -1,0 +1,182 @@
+dataset_id: german_credit
+target:
+  column: credit_risk
+  positive_label: 2
+features:
+  - name: applicant_id
+    label_key: feature.applicant_id.label
+    type: numeric
+    role: id
+    mutability: immutable
+    bounds: {min: 1, max: 100000}
+
+  - name: personal_status_sex
+    label_key: feature.personal_status_sex.label
+    type: categorical
+    role: protected
+    mutability: immutable
+    categories: [A91, A92, A93, A94]
+
+  - name: age_years
+    label_key: feature.age_years.label
+    type: numeric
+    role: protected
+    mutability: immutable
+    bounds: {min: 18, max: 100}
+
+  - name: foreign_worker
+    label_key: feature.foreign_worker.label
+    type: categorical
+    role: protected
+    mutability: immutable
+    categories: [A201, A202]
+
+  - name: checking_status
+    label_key: feature.checking_status.label
+    type: categorical
+    role: feature
+    mutability: mutable
+    categories: [A11, A12, A13, A14]
+    allowed_transitions:
+      A11: [A12, A13]
+      A12: [A13]
+    cost_weight: 1.5
+    lead_time_months: 0
+
+  - name: duration_months
+    label_key: feature.duration_months.label
+    type: numeric
+    role: feature
+    mutability: mutable
+    direction: decrease_only
+    bounds: {min: 4, max: 72}
+    step: 6
+    cost_weight: 1.0
+    lead_time_months: 0
+    measurement_noise: {kind: absolute, value: 0.0}
+
+  - name: credit_history
+    label_key: feature.credit_history.label
+    type: categorical
+    role: feature
+    mutability: immutable
+    categories: [A30, A31, A32, A33, A34]
+
+  - name: purpose
+    label_key: feature.purpose.label
+    type: categorical
+    role: feature
+    mutability: immutable
+    categories: [A40, A41, A42, A43, A44, A45, A46, A48, A49, A410]
+
+  - name: credit_amount
+    label_key: feature.credit_amount.label
+    type: numeric
+    role: feature
+    mutability: mutable
+    direction: decrease_only
+    bounds: {min: 250, max: 25000}
+    step: 500
+    cost_weight: 1.0
+    lead_time_months: 0
+    measurement_noise: {kind: relative, value: 0.05}
+
+  - name: savings_status
+    label_key: feature.savings_status.label
+    type: categorical
+    role: feature
+    mutability: time_gated
+    categories: [A61, A62, A63, A64, A65]
+    allowed_transitions:
+      A61: [A62, A63]
+      A62: [A63, A64]
+      A63: [A64]
+    cost_weight: 1.2
+    lead_time_months: 3
+
+  - name: employment_since
+    label_key: feature.employment_since.label
+    type: categorical
+    role: feature
+    mutability: immutable
+    categories: [A71, A72, A73, A74, A75]
+
+  - name: installment_rate
+    label_key: feature.installment_rate.label
+    type: numeric
+    role: feature
+    mutability: immutable
+    bounds: {min: 1, max: 4}
+
+  - name: other_debtors
+    label_key: feature.other_debtors.label
+    type: categorical
+    role: feature
+    mutability: immutable
+    categories: [A101, A102, A103]
+
+  - name: residence_since
+    label_key: feature.residence_since.label
+    type: numeric
+    role: feature
+    mutability: immutable
+    bounds: {min: 1, max: 4}
+
+  - name: property_magnitude
+    label_key: feature.property_magnitude.label
+    type: categorical
+    role: feature
+    mutability: immutable
+    categories: [A121, A122, A123, A124]
+
+  - name: other_payment_plans
+    label_key: feature.other_payment_plans.label
+    type: categorical
+    role: feature
+    mutability: immutable
+    categories: [A141, A142, A143]
+
+  - name: housing
+    label_key: feature.housing.label
+    type: categorical
+    role: feature
+    mutability: immutable
+    categories: [A151, A152, A153]
+
+  - name: existing_credits
+    label_key: feature.existing_credits.label
+    type: numeric
+    role: feature
+    mutability: immutable
+    bounds: {min: 1, max: 4}
+
+  - name: job
+    label_key: feature.job.label
+    type: categorical
+    role: feature
+    mutability: immutable
+    categories: [A171, A172, A173, A174]
+
+  - name: num_dependents
+    label_key: feature.num_dependents.label
+    type: numeric
+    role: feature
+    mutability: immutable
+    bounds: {min: 1, max: 2}
+
+  - name: own_telephone
+    label_key: feature.own_telephone.label
+    type: categorical
+    role: feature
+    mutability: immutable
+    categories: [A191, A192]
+
+  - name: monthly_payment_est
+    label_key: feature.monthly_payment_est.label
+    type: numeric
+    role: feature
+    mutability: immutable
+    bounds: {min: 1.0, max: 10000.0}
+    derived:
+      formula: "credit_amount / duration_months"
+      inputs: [credit_amount, duration_months]

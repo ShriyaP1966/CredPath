@@ -1,0 +1,131 @@
+{
+  "confidence_only": {
+    "ci": [
+      0.1081,
+      0.2481
+    ],
+    "curve": [
+      {
+        "ci": [
+          0.081,
+          0.2611
+        ],
+        "coverage": 0.5,
+        "error_rate": 0.15,
+        "n_auto_decided": 60
+      },
+      {
+        "ci": [
+          0.098,
+          0.2691
+        ],
+        "coverage": 0.6,
+        "error_rate": 0.1667,
+        "n_auto_decided": 72
+      },
+      {
+        "ci": [
+          0.0927,
+          0.247
+        ],
+        "coverage": 0.7,
+        "error_rate": 0.1548,
+        "n_auto_decided": 84
+      },
+      {
+        "ci": [
+          0.1136,
+          0.2654
+        ],
+        "coverage": 0.8,
+        "error_rate": 0.1771,
+        "n_auto_decided": 96
+      },
+      {
+        "ci": [
+          0.1081,
+          0.2481
+        ],
+        "coverage": 0.9,
+        "error_rate": 0.1667,
+        "n_auto_decided": 108
+      },
+      {
+        "ci": [
+          0.1595,
+          0.3076
+        ],
+        "coverage": 1.0,
+        "error_rate": 0.225,
+        "n_auto_decided": 120
+      }
+    ],
+    "error_at_budget": 0.1667
+  },
+  "confidence_plus_explanation": {
+    "ci": [
+      0.1081,
+      0.2481
+    ],
+    "curve": [
+      {
+        "ci": [
+          0.0931,
+          0.2803
+        ],
+        "coverage": 0.5,
+        "error_rate": 0.1667,
+        "n_auto_decided": 60
+      },
+      {
+        "ci": [
+          0.098,
+          0.2691
+        ],
+        "coverage": 0.6,
+        "error_rate": 0.1667,
+        "n_auto_decided": 72
+      },
+      {
+        "ci": [
+          0.102,
+          0.2605
+        ],
+        "coverage": 0.7,
+        "error_rate": 0.1667,
+        "n_auto_decided": 84
+      },
+      {
+        "ci": [
+          0.1053,
+          0.2537
+        ],
+        "coverage": 0.8,
+        "error_rate": 0.1667,
+        "n_auto_decided": 96
+      },
+      {
+        "ci": [
+          0.1081,
+          0.2481
+        ],
+        "coverage": 0.9,
+        "error_rate": 0.1667,
+        "n_auto_decided": 108
+      },
+      {
+        "ci": [
+          0.1595,
+          0.3076
+        ],
+        "coverage": 1.0,
+        "error_rate": 0.225,
+        "n_auto_decided": 120
+      }
+    ],
+    "error_at_budget": 0.1667
+  },
+  "headline_coverage": 0.9,
+  "n_rows": 120,
+  "review_budget": 0.1
+}

@@ -1,0 +1,48 @@
+# CredPath policy. Every threshold, margin, size, seed and budget lives here and ONLY here.
+# The values below are SUGGESTED STARTING VALUES. Tune them on the validation split, never on test.
+# Keys and their meaning: docs/policy-keys.md. Shape: src/credpath/common/config.py.
+# Changing a value must change behaviour with no code edit (swap test, see AGENTS.md).
+
+decision:
+  approval_threshold: 0.30      # approve when calibrated risk <= threshold - margin
+
+recourse:
+  margin: 0.02                  # initial safety margin below the threshold
+  margin_step: 0.02             # how much to widen the margin per warranty-aware retry
+  margin_max: 0.10              # never widen beyond this margin
+  max_paths: 3                  # paths returned per applicant
+  max_changes: 3                # max features changed in one path
+  beam_width: 20                # beam search width
+  max_step_multiples: 10        # max change per feature, in multiples of its schema step
+  change_penalty: 0.10          # lambda: cost added per changed feature
+  cost_cap: 5.0                 # discard paths costlier than this
+  diversity_penalty: 0.50       # penalty for sharing features with an already chosen path
+  seed: 20261212                # used only by the DiCE benchmark baseline; the search itself is deterministic
+  time_budget_seconds: 8        # full verified recourse budget (p95), see bench-latency
+
+plausibility:
+  knn_k: 5                      # neighbours used for the distance check
+  radius_percentile: 95         # reject candidates farther than this percentile of real data
+
+warranty:
+  min_warranty: 0.80            # target warranty; below this we widen the margin or report low_warranty
+  n_noise: 200                  # N noisy copies for noise_validity
+  confidence_level: 0.95        # Wilson interval level
+  seed: 20261213                # seed for noise sampling
+
+ensemble:
+  warranty_size: 20             # K models used to compute the warranty
+  evaluation_size: 20           # separate models used only to evaluate it (E1)
+  stability_size: 5             # bootstrap models used by the explanation stability check
+
+xai:
+  lime_num_samples: 1000        # LIME perturbation samples per run
+  lime_seeds: [11, 22, 33]      # one LIME run per seed; instability across seeds feeds reliability
+  top_k: 5                      # top features compared for SHAP/LIME agreement and shown as reasons
+
+reliability:
+  review_budget: 0.10           # share of decisions we can afford to send to human review
+  train_rows: 2000              # rows used to train the Reliability meta-model
+
+api_guard:
+  output_decimals: 2            # rounding precision for responses (extraction guard)
