@@ -1,0 +1,10 @@
+{
+  "form.field.choose": "Choose an option",
+  "form.field.range_hint": "Between {{min}} and {{max}}",
+  "error.invalid_input": "Check this value ({{reason}})",
+  "feature.balance.label": "Outstanding balance",
+  "feature.employment.label": "Employment",
+  "feature.employment.option.part_time": "Part-time",
+  "feature.employment.option.full_time": "Full-time",
+  "feature.has_guarantor.label": "Has a guarantor"
+}

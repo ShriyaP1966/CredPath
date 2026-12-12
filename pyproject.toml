@@ -1,0 +1,90 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "credpath"
+version = "0.1.0"
+description = "CredPath: explainable credit decisions with feasible recourse and a Recourse Warranty (decision-support prototype, public/synthetic data only)."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+# Exact pins are recorded in constraints.txt after the first successful install
+# (rules: "Pin exact versions after the first successful install").
+dependencies = [
+    "numpy>=2.0",
+    "pandas>=2.2",
+    "pydantic>=2.11,<3",
+    "pyyaml>=6.0",
+    "simpleeval>=1.0",
+    "jsonschema>=4.23",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.3",
+    "pytest-cov>=5.0",
+    "hypothesis>=6.112",
+    "ruff>=0.6",
+    "mypy>=1.11",
+    "bandit>=1.7",
+    "pip-audit>=2.7",
+    "pre-commit>=3.8",
+    "types-PyYAML",
+    "types-jsonschema",
+    "pandas-stubs",
+    "fastapi>=0.115",  # golden endpoint example + its tests
+    "httpx>=0.27",     # FastAPI TestClient
+]
+ml = ["lightgbm>=4.5", "scikit-learn>=1.5", "pyarrow>=17"]
+api = ["fastapi>=0.115", "uvicorn>=0.30"]
+# dice-ml declares xgboost as a dependency; only its scikit-learn backend is used here.
+bench = ["dice-ml>=0.12"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+credpath = ["py.typed"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests", "docs/golden-examples"]
+addopts = "-ra --strict-markers --strict-config"
+markers = ["slow: statistical/property suites that train models or run many searches (deselect with -m \"not slow\")"]
+pythonpath = ["src"]
+
+[tool.coverage.run]
+source = ["src/credpath"]
+branch = true
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+# S = bandit rules; B = bugbear; UP = pyupgrade; SIM = simplify; PT = pytest style.
+select = ["E", "F", "I", "B", "UP", "S", "SIM", "C4", "PT", "RUF", "N"]
+# N803/N806: `X` is the conventional name for a feature matrix (sklearn, LightGBM, our Predictor).
+ignore = ["N803", "N806"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101"]
+"docs/golden-examples/**/test_*.py" = ["S101"]
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+plugins = ["pydantic.mypy"]
+files = ["src"]
+mypy_path = "src"
+
+[tool.pydantic-mypy]
+init_forbid_extra = true
+init_typed = true
+warn_required_dynamic_aliases = true
+
+[[tool.mypy.overrides]]
+# Third-party libraries that ship no type information (the only modules exempted).
+module = ["simpleeval", "dice_ml", "dice_ml.*", "sklearn", "sklearn.*"]
+ignore_missing_imports = true

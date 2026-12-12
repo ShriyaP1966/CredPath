@@ -1,0 +1,26 @@
+# Install once the repo exists: pre-commit install
+repos:
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.6.9
+    hooks:
+      - id: ruff
+        args: [--fix]
+      - id: ruff-format
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.21.2
+    hooks:
+      - id: gitleaks
+  - repo: local
+    hooks:
+      - id: mypy
+        name: mypy (strict, src/)
+        entry: python -m mypy
+        language: system
+        pass_filenames: false
+        types: [python]
+      # TODO(M4): enable once scripts/check_no_hardcoding.py is delivered (handoff H7).
+      # - id: no-hardcoding
+      #   name: hardcoding checker
+      #   entry: python scripts/check_no_hardcoding.py
+      #   language: system
+      #   pass_filenames: false

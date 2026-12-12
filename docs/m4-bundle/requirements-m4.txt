@@ -1,0 +1,13 @@
+# Exact versions used to verify this bundle on Python 3.13 (tested in a fresh virtual environment).
+# Python 3.11 or newer is required. SYNTHETIC test model only; no real data.
+numpy==2.5.5
+pandas==3.1.2
+pydantic==2.14.4
+PyYAML==6.0.4
+simpleeval==1.0.8
+jsonschema==4.26.0
+lightgbm==4.7.0
+scipy==1.18.1
+fastapi==0.166.0
+httpx==0.29.0
+pytest==9.2.0
