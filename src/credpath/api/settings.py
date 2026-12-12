@@ -19,10 +19,11 @@ class AppSettings:
     version: str
     host: str
     port: int
-    schema_path: Path
+    bundle_dir: Path | None
     cors_origins: tuple[str, ...]
     api_key: str | None
-    bundle_dir: Path | None
+    max_body_bytes: int
+    recourse_cache_entries: int
 
 
 def load_settings(config_path: Path) -> AppSettings:
@@ -42,22 +43,30 @@ def load_settings(config_path: Path) -> AppSettings:
         "version",
         "host",
         "port",
-        "schema_path",
+        "bundle_dir",
+        "max_body_bytes",
+        "recourse_cache_entries",
     }
 
     if set(data) != required:
         raise RuntimeError("Application configuration has missing or extra keys")
 
-    for key in ("service_name", "version", "host", "schema_path"):
+    for key in ("service_name", "version", "host", "bundle_dir"):
         if not isinstance(data[key], str) or not data[key].strip():
             raise RuntimeError(f"Invalid configuration value: {key}")
 
     if type(data["port"]) is not int or not 1 <= data["port"] <= 65535:
         raise RuntimeError("Invalid application port")
 
-    schema_path = Path(data["schema_path"])
-    if not schema_path.is_absolute():
-        schema_path = config_path.resolve().parent.parent / schema_path
+    if type(data["max_body_bytes"]) is not int or data["max_body_bytes"] < 1:
+        raise RuntimeError("Invalid max_body_bytes")
+
+    if type(data["recourse_cache_entries"]) is not int or data["recourse_cache_entries"] < 1:
+        raise RuntimeError("Invalid recourse_cache_entries")
+
+    bundle_dir = Path(data["bundle_dir"])
+    if not bundle_dir.is_absolute():
+        bundle_dir = config_path.resolve().parent.parent / bundle_dir
 
     # Deployment overrides: environment wins over the YAML file, so one config file works
     # everywhere and secrets never live in the repository.
@@ -67,28 +76,27 @@ def load_settings(config_path: Path) -> AppSettings:
     if type(port) is not int or not 1 <= port <= 65535:
         raise RuntimeError("Invalid application port")
 
+    bundle_override = os.environ.get(ENV_BUNDLE)
+    if bundle_override:
+        bundle_dir = Path(bundle_override)
+        if not bundle_dir.is_absolute():
+            bundle_dir = config_path.resolve().parent.parent / bundle_dir
+
     cors_raw = os.environ.get(ENV_CORS_ORIGINS, "")
     cors_origins = tuple(origin.strip() for origin in cors_raw.split(",") if origin.strip())
 
     api_key = os.environ.get(ENV_API_KEY) or None
-
-    bundle_raw = os.environ.get(ENV_BUNDLE)
-    bundle_dir: Path | None = None
-    if bundle_raw:
-        bundle_dir = Path(bundle_raw)
-        if not bundle_dir.is_absolute():
-            bundle_dir = config_path.resolve().parent.parent / bundle_dir
-        bundle_dir = bundle_dir.resolve()
 
     return AppSettings(
         service_name=data["service_name"],
         version=data["version"],
         host=host,
         port=port,
-        schema_path=schema_path.resolve(),
+        bundle_dir=bundle_dir.resolve(),
         cors_origins=cors_origins,
         api_key=api_key,
-        bundle_dir=bundle_dir,
+        max_body_bytes=data["max_body_bytes"],
+        recourse_cache_entries=data["recourse_cache_entries"],
     )
 
 

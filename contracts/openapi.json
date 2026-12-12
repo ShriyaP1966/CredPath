@@ -1,4 +1,556 @@
 {
+  "components": {
+    "schemas": {
+      "Attribution": {
+        "additionalProperties": false,
+        "description": "One feature's contribution (SHAP value or LIME weight). ``feature`` is a schema name.",
+        "properties": {
+          "feature": {
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Feature",
+            "type": "string"
+          },
+          "value": {
+            "title": "Value",
+            "type": "number"
+          }
+        },
+        "required": [
+          "feature",
+          "value"
+        ],
+        "title": "Attribution",
+        "type": "object"
+      },
+      "Decision": {
+        "additionalProperties": false,
+        "description": "An automated credit decision with just enough context to audit and replay it.",
+        "properties": {
+          "approval_threshold": {
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Approval Threshold",
+            "type": "number"
+          },
+          "decision": {
+            "$ref": "#/components/schemas/DecisionLabel"
+          },
+          "input_hash": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Input Hash",
+            "type": "string"
+          },
+          "provenance": {
+            "$ref": "#/components/schemas/Provenance"
+          },
+          "review_reason_keys": {
+            "items": {
+              "$ref": "#/components/schemas/KeyedMessage"
+            },
+            "title": "Review Reason Keys",
+            "type": "array"
+          },
+          "risk": {
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Risk",
+            "type": "number"
+          }
+        },
+        "required": [
+          "decision",
+          "risk",
+          "approval_threshold",
+          "input_hash",
+          "provenance"
+        ],
+        "title": "Decision",
+        "type": "object"
+      },
+      "DecisionLabel": {
+        "description": "Outcome of an automated decision.",
+        "enum": [
+          "approved",
+          "rejected",
+          "needs_review"
+        ],
+        "title": "DecisionLabel",
+        "type": "string"
+      },
+      "DecisionResponse": {
+        "additionalProperties": false,
+        "description": "Envelope returned by ``POST /v1/decisions``; optional parts fill in as engines land.",
+        "properties": {
+          "decision": {
+            "$ref": "#/components/schemas/Decision"
+          },
+          "explanation": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Explanation"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "recourse": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RecourseResult"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "decision"
+        ],
+        "title": "DecisionResponse",
+        "type": "object"
+      },
+      "Explanation": {
+        "additionalProperties": false,
+        "description": "Why a decision came out the way it did.\n\n``reliability`` and ``agreement`` may be ``None`` until the Reliability Gate lands (B+16).\n``agreement`` is the SHAP/LIME agreement statistic chosen by the producer (rank correlation\nor top-k overlap); both live in [-1, 1].",
+        "properties": {
+          "agreement": {
+            "anyOf": [
+              {
+                "maximum": 1.0,
+                "minimum": -1.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Agreement"
+          },
+          "attributions": {
+            "items": {
+              "$ref": "#/components/schemas/Attribution"
+            },
+            "title": "Attributions",
+            "type": "array"
+          },
+          "base_value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Base Value"
+          },
+          "lime_weights": {
+            "items": {
+              "$ref": "#/components/schemas/Attribution"
+            },
+            "title": "Lime Weights",
+            "type": "array"
+          },
+          "reason_keys": {
+            "items": {
+              "$ref": "#/components/schemas/KeyedMessage"
+            },
+            "title": "Reason Keys",
+            "type": "array"
+          },
+          "reliability": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Reliability"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "attributions"
+        ],
+        "title": "Explanation",
+        "type": "object"
+      },
+      "KeyedMessage": {
+        "additionalProperties": false,
+        "description": "A translatable message: a locale ``key`` plus ``params`` (numbers/strings), never prose.",
+        "properties": {
+          "key": {
+            "maxLength": 128,
+            "pattern": "^[a-z][a-z0-9_]*(\\.[A-Za-z0-9_]+)+$",
+            "title": "Key",
+            "type": "string"
+          },
+          "params": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "string"
+                }
+              ]
+            },
+            "title": "Params",
+            "type": "object"
+          }
+        },
+        "required": [
+          "key"
+        ],
+        "title": "KeyedMessage",
+        "type": "object"
+      },
+      "Provenance": {
+        "additionalProperties": false,
+        "description": "Where a result came from. Required on anything cached, logged or shown as evidence.",
+        "properties": {
+          "bundle_hash": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Bundle Hash",
+            "type": "string"
+          },
+          "config_hash": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Config Hash",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "model_version": {
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Model Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "model_version",
+          "bundle_hash",
+          "config_hash",
+          "created_at"
+        ],
+        "title": "Provenance",
+        "type": "object"
+      },
+      "RecoursePath": {
+        "additionalProperties": false,
+        "description": "A set of feature changes that flips the decision, with cost, timing and warranty.\n\n``warranty`` is ``None`` until the Warranty engine is live (B+18). ``lead_time_months`` is the\nmaximum lead time over the steps (time-gated features).",
+        "properties": {
+          "cost": {
+            "minimum": 0.0,
+            "title": "Cost",
+            "type": "number"
+          },
+          "lead_time_months": {
+            "minimum": 0.0,
+            "title": "Lead Time Months",
+            "type": "integer"
+          },
+          "predicted_risk": {
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Predicted Risk",
+            "type": "number"
+          },
+          "roadmap": {
+            "items": {
+              "$ref": "#/components/schemas/RoadmapMilestone"
+            },
+            "title": "Roadmap",
+            "type": "array"
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/RecourseStep"
+            },
+            "minItems": 1,
+            "title": "Steps",
+            "type": "array"
+          },
+          "warranty": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Warranty"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "steps",
+          "cost",
+          "lead_time_months",
+          "predicted_risk"
+        ],
+        "title": "RecoursePath",
+        "type": "object"
+      },
+      "RecourseResult": {
+        "additionalProperties": false,
+        "description": "Result of ``find_paths()``.\n\n* ``feasible``: at least one path meets the policy's minimum warranty (or warranty is not yet\n  computed).\n* ``low_warranty``: paths exist but the best ones fall below the policy's minimum warranty.\n* ``no_feasible_path``: no path flips the decision within constraints; ``paths`` is empty.",
+        "properties": {
+          "margin_used": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Margin Used"
+          },
+          "paths": {
+            "items": {
+              "$ref": "#/components/schemas/RecoursePath"
+            },
+            "title": "Paths",
+            "type": "array"
+          },
+          "provenance": {
+            "$ref": "#/components/schemas/Provenance"
+          },
+          "reason_keys": {
+            "items": {
+              "$ref": "#/components/schemas/KeyedMessage"
+            },
+            "title": "Reason Keys",
+            "type": "array"
+          },
+          "status": {
+            "$ref": "#/components/schemas/RecourseStatus"
+          }
+        },
+        "required": [
+          "status",
+          "provenance"
+        ],
+        "title": "RecourseResult",
+        "type": "object"
+      },
+      "RecourseStatus": {
+        "description": "Outcome of the recourse search.",
+        "enum": [
+          "feasible",
+          "low_warranty",
+          "no_feasible_path"
+        ],
+        "title": "RecourseStatus",
+        "type": "string"
+      },
+      "RecourseStep": {
+        "additionalProperties": false,
+        "description": "One feature change. JSON keys are ``from`` and ``to`` (``from`` is a Python keyword).",
+        "properties": {
+          "cost": {
+            "minimum": 0.0,
+            "title": "Cost",
+            "type": "number"
+          },
+          "feature": {
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Feature",
+            "type": "string"
+          },
+          "from": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "From"
+          },
+          "lead_time_months": {
+            "minimum": 0.0,
+            "title": "Lead Time Months",
+            "type": "integer"
+          },
+          "message": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/KeyedMessage"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "to": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "To"
+          }
+        },
+        "required": [
+          "feature",
+          "from",
+          "to",
+          "lead_time_months",
+          "cost"
+        ],
+        "title": "RecourseStep",
+        "type": "object"
+      },
+      "Reliability": {
+        "additionalProperties": false,
+        "description": "Reliability Gate output for one decision.",
+        "properties": {
+          "score": {
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Score",
+            "type": "number"
+          },
+          "stable": {
+            "title": "Stable",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "score",
+          "stable"
+        ],
+        "title": "Reliability",
+        "type": "object"
+      },
+      "RoadmapMilestone": {
+        "additionalProperties": false,
+        "description": "Steps that become achievable together, ``months`` from now. ``step_indices`` index\ninto ``RecoursePath.steps``.",
+        "properties": {
+          "message": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/KeyedMessage"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "months": {
+            "minimum": 0.0,
+            "title": "Months",
+            "type": "integer"
+          },
+          "step_indices": {
+            "items": {
+              "minimum": 0.0,
+              "type": "integer"
+            },
+            "minItems": 1,
+            "title": "Step Indices",
+            "type": "array"
+          }
+        },
+        "required": [
+          "months",
+          "step_indices"
+        ],
+        "title": "RoadmapMilestone",
+        "type": "object"
+      },
+      "Warranty": {
+        "additionalProperties": false,
+        "description": "Recourse Warranty: how likely a path still gets approved after a model update or noise.\n\n``value == min(model_shift_validity, noise_validity)``; ``[ci_low, ci_high]`` is the Wilson\nscore interval and must contain ``value``.",
+        "properties": {
+          "ci_high": {
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Ci High",
+            "type": "number"
+          },
+          "ci_low": {
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Ci Low",
+            "type": "number"
+          },
+          "model_shift_validity": {
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Model Shift Validity",
+            "type": "number"
+          },
+          "n_models": {
+            "minimum": 1.0,
+            "title": "N Models",
+            "type": "integer"
+          },
+          "n_noise": {
+            "minimum": 1.0,
+            "title": "N Noise",
+            "type": "integer"
+          },
+          "noise_validity": {
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Noise Validity",
+            "type": "number"
+          },
+          "value": {
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Value",
+            "type": "number"
+          }
+        },
+        "required": [
+          "value",
+          "ci_low",
+          "ci_high",
+          "model_shift_validity",
+          "noise_validity",
+          "n_models",
+          "n_noise"
+        ],
+        "title": "Warranty",
+        "type": "object"
+      }
+    }
+  },
   "info": {
     "description": "CredPath explainable credit decision API",
     "title": "CredPath API",
@@ -48,6 +600,394 @@
         "tags": [
           "Health"
         ]
+      }
+    },
+    "/v1/audit/verify": {
+      "get": {
+        "operationId": "verify_audit_v1_audit_verify_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Verify Audit V1 Audit Verify Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Verify Audit",
+        "tags": [
+          "Audit"
+        ]
+      }
+    },
+    "/v1/decisions": {
+      "post": {
+        "operationId": "decide_v1_decisions_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "BILL_AMT1": {
+                    "maximum": 2000000.0,
+                    "minimum": -500000.0,
+                    "title": "Bill Amt1",
+                    "type": "number"
+                  },
+                  "BILL_AMT2": {
+                    "maximum": 2000000.0,
+                    "minimum": -500000.0,
+                    "title": "Bill Amt2",
+                    "type": "number"
+                  },
+                  "BILL_AMT3": {
+                    "maximum": 2000000.0,
+                    "minimum": -500000.0,
+                    "title": "Bill Amt3",
+                    "type": "number"
+                  },
+                  "BILL_AMT4": {
+                    "maximum": 2000000.0,
+                    "minimum": -500000.0,
+                    "title": "Bill Amt4",
+                    "type": "number"
+                  },
+                  "BILL_AMT5": {
+                    "maximum": 2000000.0,
+                    "minimum": -500000.0,
+                    "title": "Bill Amt5",
+                    "type": "number"
+                  },
+                  "BILL_AMT6": {
+                    "maximum": 2000000.0,
+                    "minimum": -500000.0,
+                    "title": "Bill Amt6",
+                    "type": "number"
+                  },
+                  "LIMIT_BAL": {
+                    "maximum": 1000000.0,
+                    "minimum": 10000.0,
+                    "title": "Limit Bal",
+                    "type": "number"
+                  },
+                  "PAY_0": {
+                    "maximum": 9.0,
+                    "minimum": -2.0,
+                    "title": "Pay 0",
+                    "type": "number"
+                  },
+                  "PAY_2": {
+                    "maximum": 9.0,
+                    "minimum": -2.0,
+                    "title": "Pay 2",
+                    "type": "number"
+                  },
+                  "PAY_3": {
+                    "maximum": 9.0,
+                    "minimum": -2.0,
+                    "title": "Pay 3",
+                    "type": "number"
+                  },
+                  "PAY_4": {
+                    "maximum": 9.0,
+                    "minimum": -2.0,
+                    "title": "Pay 4",
+                    "type": "number"
+                  },
+                  "PAY_5": {
+                    "maximum": 9.0,
+                    "minimum": -2.0,
+                    "title": "Pay 5",
+                    "type": "number"
+                  },
+                  "PAY_6": {
+                    "maximum": 9.0,
+                    "minimum": -2.0,
+                    "title": "Pay 6",
+                    "type": "number"
+                  },
+                  "PAY_AMT1": {
+                    "maximum": 2000000.0,
+                    "minimum": 0.0,
+                    "title": "Pay Amt1",
+                    "type": "number"
+                  },
+                  "PAY_AMT2": {
+                    "maximum": 2000000.0,
+                    "minimum": 0.0,
+                    "title": "Pay Amt2",
+                    "type": "number"
+                  },
+                  "PAY_AMT3": {
+                    "maximum": 2000000.0,
+                    "minimum": 0.0,
+                    "title": "Pay Amt3",
+                    "type": "number"
+                  },
+                  "PAY_AMT4": {
+                    "maximum": 2000000.0,
+                    "minimum": 0.0,
+                    "title": "Pay Amt4",
+                    "type": "number"
+                  },
+                  "PAY_AMT5": {
+                    "maximum": 2000000.0,
+                    "minimum": 0.0,
+                    "title": "Pay Amt5",
+                    "type": "number"
+                  },
+                  "PAY_AMT6": {
+                    "maximum": 2000000.0,
+                    "minimum": 0.0,
+                    "title": "Pay Amt6",
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "LIMIT_BAL",
+                  "PAY_0",
+                  "PAY_2",
+                  "PAY_3",
+                  "PAY_4",
+                  "PAY_5",
+                  "PAY_6",
+                  "BILL_AMT1",
+                  "BILL_AMT2",
+                  "BILL_AMT3",
+                  "BILL_AMT4",
+                  "BILL_AMT5",
+                  "BILL_AMT6",
+                  "PAY_AMT1",
+                  "PAY_AMT2",
+                  "PAY_AMT3",
+                  "PAY_AMT4",
+                  "PAY_AMT5",
+                  "PAY_AMT6"
+                ],
+                "title": "Applicant",
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DecisionResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "description": "Body is not valid JSON."
+          },
+          "413": {
+            "description": "Body larger than the configured limit."
+          },
+          "422": {
+            "description": "Field missing, unknown, out of bounds or wrong type."
+          },
+          "500": {
+            "description": "A derived feature or the model produced an invalid value."
+          },
+          "503": {
+            "description": "The model bundle is not loaded."
+          }
+        },
+        "summary": "Score one applicant"
+      }
+    },
+    "/v1/recourse": {
+      "post": {
+        "operationId": "recourse_v1_recourse_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "BILL_AMT1": {
+                    "maximum": 2000000.0,
+                    "minimum": -500000.0,
+                    "title": "Bill Amt1",
+                    "type": "number"
+                  },
+                  "BILL_AMT2": {
+                    "maximum": 2000000.0,
+                    "minimum": -500000.0,
+                    "title": "Bill Amt2",
+                    "type": "number"
+                  },
+                  "BILL_AMT3": {
+                    "maximum": 2000000.0,
+                    "minimum": -500000.0,
+                    "title": "Bill Amt3",
+                    "type": "number"
+                  },
+                  "BILL_AMT4": {
+                    "maximum": 2000000.0,
+                    "minimum": -500000.0,
+                    "title": "Bill Amt4",
+                    "type": "number"
+                  },
+                  "BILL_AMT5": {
+                    "maximum": 2000000.0,
+                    "minimum": -500000.0,
+                    "title": "Bill Amt5",
+                    "type": "number"
+                  },
+                  "BILL_AMT6": {
+                    "maximum": 2000000.0,
+                    "minimum": -500000.0,
+                    "title": "Bill Amt6",
+                    "type": "number"
+                  },
+                  "LIMIT_BAL": {
+                    "maximum": 1000000.0,
+                    "minimum": 10000.0,
+                    "title": "Limit Bal",
+                    "type": "number"
+                  },
+                  "PAY_0": {
+                    "maximum": 9.0,
+                    "minimum": -2.0,
+                    "title": "Pay 0",
+                    "type": "number"
+                  },
+                  "PAY_2": {
+                    "maximum": 9.0,
+                    "minimum": -2.0,
+                    "title": "Pay 2",
+                    "type": "number"
+                  },
+                  "PAY_3": {
+                    "maximum": 9.0,
+                    "minimum": -2.0,
+                    "title": "Pay 3",
+                    "type": "number"
+                  },
+                  "PAY_4": {
+                    "maximum": 9.0,
+                    "minimum": -2.0,
+                    "title": "Pay 4",
+                    "type": "number"
+                  },
+                  "PAY_5": {
+                    "maximum": 9.0,
+                    "minimum": -2.0,
+                    "title": "Pay 5",
+                    "type": "number"
+                  },
+                  "PAY_6": {
+                    "maximum": 9.0,
+                    "minimum": -2.0,
+                    "title": "Pay 6",
+                    "type": "number"
+                  },
+                  "PAY_AMT1": {
+                    "maximum": 2000000.0,
+                    "minimum": 0.0,
+                    "title": "Pay Amt1",
+                    "type": "number"
+                  },
+                  "PAY_AMT2": {
+                    "maximum": 2000000.0,
+                    "minimum": 0.0,
+                    "title": "Pay Amt2",
+                    "type": "number"
+                  },
+                  "PAY_AMT3": {
+                    "maximum": 2000000.0,
+                    "minimum": 0.0,
+                    "title": "Pay Amt3",
+                    "type": "number"
+                  },
+                  "PAY_AMT4": {
+                    "maximum": 2000000.0,
+                    "minimum": 0.0,
+                    "title": "Pay Amt4",
+                    "type": "number"
+                  },
+                  "PAY_AMT5": {
+                    "maximum": 2000000.0,
+                    "minimum": 0.0,
+                    "title": "Pay Amt5",
+                    "type": "number"
+                  },
+                  "PAY_AMT6": {
+                    "maximum": 2000000.0,
+                    "minimum": 0.0,
+                    "title": "Pay Amt6",
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "LIMIT_BAL",
+                  "PAY_0",
+                  "PAY_2",
+                  "PAY_3",
+                  "PAY_4",
+                  "PAY_5",
+                  "PAY_6",
+                  "BILL_AMT1",
+                  "BILL_AMT2",
+                  "BILL_AMT3",
+                  "BILL_AMT4",
+                  "BILL_AMT5",
+                  "BILL_AMT6",
+                  "PAY_AMT1",
+                  "PAY_AMT2",
+                  "PAY_AMT3",
+                  "PAY_AMT4",
+                  "PAY_AMT5",
+                  "PAY_AMT6"
+                ],
+                "title": "Applicant",
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "description": "Body is not valid JSON."
+          },
+          "409": {
+            "description": "The applicant is already approved."
+          },
+          "413": {
+            "description": "Body larger than the configured limit."
+          },
+          "422": {
+            "description": "Field missing, unknown, out of bounds or wrong type."
+          },
+          "500": {
+            "description": "Recourse could not be computed."
+          },
+          "503": {
+            "description": "The model bundle is not loaded."
+          }
+        },
+        "summary": "Find paths to approval, with warranty, for a rejected applicant"
       }
     },
     "/v1/schema": {
