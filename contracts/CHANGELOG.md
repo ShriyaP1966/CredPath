@@ -65,6 +65,11 @@ nearest-boundary, DiCE through the optional `bench` extra) and `BaselineDependen
 `recourse.seed` is now used by the DiCE baseline only. Every output of the synthetic runner
 (`make bench-recourse`) is labelled SYNTHETIC; there are no real results yet.
 
+**Dominance rule (changed after v0.1.4; no contract change):** a path is now dropped when another
+path changes a strict subset of its features and its warranty is not above that path's Wilson
+interval upper bound (see `docs/adr/0005-dominance-filter-and-diversity.md`). The `dominated`
+count in `search_stats` is unchanged. No new policy keys.
+
 **Path selection (v0.1.4):** dominated paths are dropped (a path that only adds steps to another
 path at a higher cost and no higher warranty), the search looks for genuinely different feature
 sets, and `low_warranty` results are diversity-aware. `recourse.reason.search_stats` gains one

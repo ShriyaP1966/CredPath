@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import importlib.util
 import json
 
 import pytest
@@ -33,8 +34,15 @@ def test_run_returns_the_result_as_json(world: StubWorld) -> None:
 
 
 def test_cli_explains_that_the_bundle_loader_is_missing(
-    capsys: pytest.CaptureFixture[str],
+    capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    """Simulate a checkout without Member 3's package (it exists in a full checkout)."""
+    real_find_spec = importlib.util.find_spec
+    monkeypatch.setattr(
+        importlib.util,
+        "find_spec",
+        lambda name, *args: None if name == "credpath.ml" else real_find_spec(name, *args),
+    )
     assert main(["--dataset", "taiwan_default", "--row", "1"]) == 2
     err = capsys.readouterr().err
     assert "bundle loader" in err

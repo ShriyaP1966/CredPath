@@ -184,6 +184,24 @@ main model and the warranty, stability and evaluation ensembles into a `Verified
 dataset loading, caching and deterministic stratified splitting; the training pipeline that writes a
 bundle. **Not reviewed by M1.**
 
+## `src/credpath/api/` (Member 4's code; not written or edited by M1)
+
+This is M4's code. M1 has not reviewed it and the lines below only say what the modules contain, from
+reading their routes and imports. It does not yet include `/v1/decisions` or `/v1/recourse`; recourse
+is not wired into the API. If you review it, `docs/api-integration.md` is the contract it must meet.
+
+### `main.py` (77 lines)
+**Does:** `create_app(settings)` builds the FastAPI app with `GET /healthz`, `GET /readyz` (503 when
+the schema file cannot be read), `GET /version` and `GET /v1/schema` (returns the schema file, 503 if
+unavailable); a module-level `app` is created from settings read from the environment.
+**Be able to explain:** why `/readyz` depends on the schema file, and what is not there yet.
+
+### `settings.py` (70 lines) and `run.py` (19 lines)
+**Does:** `settings.py` defines `AppSettings` and loads the YAML configuration (strict key set: service name,
+version, host, port, schema path); `load_settings_from_env` reads the config file's location from the
+`CREDPATH_CONFIG` environment variable; `run.py` starts the app with `uvicorn` using the host and port
+from those settings.
+
 ## Outside `src/` (read these too)
 
 | Area | Where | Review focus |
@@ -233,3 +251,6 @@ bundle. **Not reviewed by M1.**
 | `ml/ensemble.py` | TODO(lead) | TODO | TODO | |
 | `ml/train.py` | TODO(lead) | TODO | TODO | |
 | `ml/verify_bundle.py` | TODO(lead) | TODO | TODO | |
+| `api/main.py` | TODO(lead) | TODO | TODO | M4's code |
+| `api/run.py` | TODO(lead) | TODO | TODO | M4's code |
+| `api/settings.py` | TODO(lead) | TODO | TODO | M4's code |
