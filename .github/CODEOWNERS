@@ -1,0 +1,14 @@
+# One owner per folder. Replace the placeholders with real GitHub logins when the repo is created,
+# then remove the leading "# " from each rule. (Left commented so GitHub does not flag unknown users.)
+#
+# /src/credpath/common/     <M1-login>
+# /src/credpath/recourse/   <M1-login>
+# /contracts/               <M1-login>
+# /apps/web/                <M2-login>
+# /src/credpath/ml/         <M3-login>
+# /src/credpath/xai/        <M3-login>
+# /artifacts/               <M3-login>
+# /reports/                 <M3-login>
+# /src/credpath/api/        <M4-login>
+# /.github/                 <M4-login>
+# /scripts/                 <M4-login>

@@ -8,8 +8,10 @@ that yet", never a guess. Update this sheet when a TODO is resolved.
 **Rules for every answer**
 1. Warranty wording: *robustness under an assumed noise model*, an estimate with a confidence
    interval. Never "guarantee", never a bare percentage.
-2. Everything measured so far is on a **synthetic** model and synthetic data. Say so before they ask.
-3. Do not quote synthetic numbers on slides or in answers.
+2. Every benchmark so far is on a **synthetic** model and synthetic data. The only real-data runs
+   are smoke tests on the real bundle's background sample (Q24 to Q26): they show the machinery
+   works, they are not evaluations. Say so before they ask.
+3. Do not quote synthetic numbers on slides or in answers, and do not quote smoke-test numbers as results.
 4. Claims allowed: "supports audit-readiness". Never: compliant, certified, bank-grade, RBI-approved.
 5. If you do not know, say "we haven't measured that" and say what would measure it.
 
@@ -123,13 +125,16 @@ That audit is Member 3's and is **not built or measured yet**. It measures; it d
 **TODO(M3):** fairness numbers. **Never say:** "our model is fair" or "unbiased".
 
 **Q14. What data did you use?**
-**Short answer:** Today, only synthetic data in tests and public datasets planned (UCI credit data).
-No real customer data. The real model and bundle are not built yet.
-**Evidence:** `README.md` (status table). **TODO(M3):** dataset card.
+**Short answer:** Tests use synthetic data. The real model bundle (version v0, delivered by
+Member 3) is trained on a public dataset, the UCI Taiwan credit-card default data. No real customer
+data. We have run recourse on that bundle only as a smoke test (Q24 to Q26), not as an evaluation.
+**Evidence:** `README.md` (status table), `docs/demo-cases.md`. **TODO(M3):** dataset card.
 
 **Q15. How accurate is the model?**
 **Short answer:** Accuracy is not our contribution; we sit next to the lender's own model. We will report
-AUC and calibration honestly from the real pipeline. **TODO(M3):** numbers.
+AUC and calibration honestly from the real pipeline. **TODO(M3):** numbers. One thing we saw on the
+first real run: the model's risk over the bundle's background rows spans the whole range, from 0 to 1,
+so whether the calibration clips at the ends is an **open question for M3**. We do not know yet.
 
 ---
 
@@ -163,8 +168,10 @@ A real second dataset (German credit) and a neural-network model are Member 3's 
 
 **Q19. How fast is it?**
 **Short answer:** On our synthetic test model one full recourse computation took about one to two
-seconds on a laptop, inside our 8-second budget; we don't quote that as a result because the real
-model and bundle will differ. Real numbers: **TODO(M3/M4)**.
+seconds on a laptop, inside our 8-second budget; we don't quote that as a result. On the real bundle's
+background rows the lead's own timing run was also well inside the budget (cold 95th percentile under
+a second on a laptop, process memory far below our limit). That timing is for the recourse engine
+alone, not the whole API. Real end-to-end numbers: **TODO(M4)**.
 **Evidence:** `make bench-latency` (synthetic), `docs/ARCHITECTURE.md` (performance table).
 
 ---
@@ -195,3 +202,42 @@ the warranty after retraining. **Evidence:** `src/credpath/recourse/robust.py` (
 Anything from the synthetic model is labelled SYNTHETIC and stays off the slides.
 **Evidence:** `docs/COMMON_RULES.md` (no fake results), `docs/templates/benchmark_caveats.md`.
 **TODO(M3):** the real report.
+
+
+---
+
+## About the first real-data run (a smoke test, not an evaluation)
+
+These answers use the first 20 rejected rows of the real bundle's background sample (public UCI
+Taiwan credit-card default dataset, bundle v0). That sample is not a test split. The run shows the
+machinery works on real data; it is not an accuracy or benchmark result, and it stays off the slides.
+Reproduce it with `scripts/demo_real.py`.
+
+**Q24. Why do so few applicants get a feasible path?**
+**Short answer:** In those 20 rejected rows, 7 got a feasible path, 12 got no feasible path and 1 got a
+low-warranty path. The main reason we know of: the schema lets recourse change only three of the
+model's features (PAY_0, BILL_AMT1 and PAY_AMT1); every other feature is treated as fixed history
+or fixed by rule. When those three cannot bring the risk under the approval bar, there is nothing
+honest to offer. We have not measured how this changes with different rules, and 20 rows is a small
+sample, so we do not claim a rate.
+**Evidence:** `docs/demo-cases.md`, `scripts/demo_real.py`, `tests/integration/test_real_bundle.py`.
+**TODO(M3):** confirm the changeable features with the dataset owner and measure on a proper sample.
+
+**Q25. Why do you say "no" instead of inventing a path?**
+**Short answer:** A path that needs a change the applicant is not allowed or not able to make is not
+a path. Inventing one would give false hope. When the search finds nothing that meets the target
+under the schema's rules, the result is `no_feasible_path` with the search statistics, and the case
+can go to a human. When a path exists but is fragile we return `low_warranty` and say so, rather than
+hiding it. Property tests check that every returned path obeys the rules and really flips the
+decision.
+**Evidence:** `tests/property/test_search_properties.py`, `docs/demo-cases.md`.
+
+**Q26. What does the warranty mean, and what does it not mean?**
+**Short answer:** It means: for that exact path, the lower of two shares (the share of alternative
+models, and the share of noisy copies of the applicant's inputs, that would still approve), with a
+confidence interval. We call it robustness under an assumed noise model. It does not mean: a promise
+that a lender will approve; the probability that the lender's real future model approves; protection
+against anything outside the assumed noise (a policy change, different data, a very different
+model). The interval covers sampling uncertainty only, not whether the assumptions are right. Always
+quote it with its interval.
+**Evidence:** `docs/warranty.md`, `docs/demo-cases.md`.

@@ -41,7 +41,7 @@ def warranty(value: float) -> Warranty:
     )
 
 
-def test_a_path_that_adds_a_step_with_worse_warranty_and_cost_is_dropped() -> None:
+def test_a_path_that_adds_a_step_with_a_worse_warranty_is_dropped() -> None:
     base = (path({"a": 1, "b": 2}, cost=2.0), warranty(0.65))
     extended = (path({"a": 1, "b": 2, "c": 3}, cost=2.1), warranty(0.60))  # the reported case
     kept, dropped = drop_dominated([base, extended])
@@ -49,23 +49,65 @@ def test_a_path_that_adds_a_step_with_worse_warranty_and_cost_is_dropped() -> No
     assert dropped == 1
 
 
-def test_an_extra_step_that_buys_a_higher_warranty_is_a_real_trade_off_and_is_kept() -> None:
-    base = (path({"a": 1}, cost=1.0), warranty(0.5))
-    safer = (path({"a": 1, "c": 3}, cost=1.4), warranty(0.9))
+def test_an_extra_step_that_raises_the_warranty_beyond_the_interval_is_kept() -> None:
+    base = (path({"a": 1}, cost=1.0), warranty(0.5))  # interval 0.45 .. 0.55
+    safer = (path({"a": 1, "c": 3}, cost=1.4), warranty(0.9))  # far above 0.55: a real gain
     kept, dropped = drop_dominated([base, safer])
     assert kept == [base, safer]
     assert dropped == 0
 
 
-def test_a_different_value_on_a_shared_feature_is_a_different_path_not_a_superset() -> None:
-    first = (path({"a": 1}, cost=1.0), warranty(0.7))
-    other = (path({"a": 2, "c": 3}, cost=2.0), warranty(0.4))  # a changed to 2, not 1
-    kept, dropped = drop_dominated([first, other])
-    assert len(kept) == 2
+def test_a_higher_warranty_inside_the_interval_is_a_statistical_tie_and_is_dropped() -> None:
+    base = (path({"a": 1}, cost=1.0), warranty(0.90))  # interval 0.85 .. 0.95
+    tie = (path({"a": 1, "c": 3}, cost=1.4), warranty(0.93))  # higher, but within the interval
+    kept, dropped = drop_dominated([base, tie])
+    assert kept == [base]
+    assert dropped == 1
+
+
+def test_the_interval_boundary_is_inclusive_only_a_value_above_it_is_kept() -> None:
+    base = (path({"a": 1}, cost=1.0), warranty(0.80))  # ci_high is exactly 0.85
+    at_bound = (path({"a": 1, "c": 3}, cost=1.4), warranty(0.85))
+    above = (path({"a": 1, "d": 4}, cost=1.4), warranty(0.86))
+    assert drop_dominated([base, at_bound])[1] == 1
+    kept, dropped = drop_dominated([base, above])
+    assert kept == [base, above]
     assert dropped == 0
 
 
-def test_without_warranties_a_costlier_superset_is_dropped() -> None:
+def test_the_comparison_uses_the_interval_of_the_smaller_path_not_the_larger_one() -> None:
+    wide = Warranty(
+        value=0.50, ci_low=0.20, ci_high=0.80, model_shift_validity=1.0, noise_validity=0.5,
+        n_models=20, n_noise=10,
+    )  # fmt: skip
+    base = (path({"a": 1}, cost=1.0), wide)
+    extended = (path({"a": 1, "c": 3}, cost=1.4), warranty(0.75))  # above 0.50, below ci_high 0.80
+    kept, dropped = drop_dominated([base, extended])
+    assert kept == [base]
+    assert dropped == 1
+
+
+def test_only_the_features_decide_not_the_values_chosen_for_them() -> None:
+    first = (path({"a": 1}, cost=1.0), warranty(0.7))
+    other = (path({"a": 2, "c": 3}, cost=2.0), warranty(0.4))  # features {a, c} contain {a}
+    kept, dropped = drop_dominated([first, other])
+    assert kept == [first]
+    assert dropped == 1
+
+
+def test_paths_over_unrelated_or_overlapping_feature_sets_are_never_compared() -> None:
+    ab = (path({"a": 1, "b": 2}, cost=2.0), warranty(0.7))
+    ac = (
+        path({"a": 1, "c": 3}, cost=2.0),
+        warranty(0.2),
+    )  # shares `a` but neither contains the other
+    x = (path({"x": 9}, cost=5.0), warranty(0.1))
+    kept, dropped = drop_dominated([ab, ac, x])
+    assert kept == [ab, ac, x]
+    assert dropped == 0
+
+
+def test_without_warranties_a_superset_is_dropped() -> None:
     small = (path({"a": 1}, cost=1.0), None)
     big = (path({"a": 1, "b": 2}, cost=1.5), None)
     kept, dropped = drop_dominated([small, big])
@@ -73,11 +115,10 @@ def test_without_warranties_a_costlier_superset_is_dropped() -> None:
     assert dropped == 1
 
 
-def test_a_cheaper_superset_is_not_dominated() -> None:
-    expensive_small = (path({"a": 1}, cost=2.0), warranty(0.6))
-    cheap_big = (path({"a": 1, "b": 2}, cost=1.5), warranty(0.6))  # cannot happen with real costs,
-    kept, _ = drop_dominated([expensive_small, cheap_big])  # but the rule must not misfire
-    assert cheap_big in kept
+def test_a_missing_warranty_on_either_side_counts_as_a_tie() -> None:
+    small = (path({"a": 1}, cost=1.0), warranty(0.5))
+    big = (path({"a": 1, "b": 2}, cost=1.5), None)
+    assert drop_dominated([small, big])[1] == 1
 
 
 def test_chains_keep_only_the_smallest_and_input_order_is_preserved() -> None:
@@ -130,16 +171,23 @@ def test_fallback_selection_is_deterministic_and_respects_the_limit() -> None:
 # ---- on the test model ------------------------------------------------------------------------
 
 
-def _steps(path_obj) -> frozenset[tuple[str, object]]:  # type: ignore[no-untyped-def]
-    return frozenset((s.feature, s.to_value) for s in path_obj.steps)
+def _features(path_obj) -> frozenset[str]:  # type: ignore[no-untyped-def]
+    return frozenset(s.feature for s in path_obj.steps)
 
 
 def _assert_no_dominated_pair(result: RecourseResult, *, check_warranty: bool) -> None:
+    """No path may be "another path plus extra features" unless its warranty is above the smaller
+    path's interval (with no warranty to compare, any such superset is a violation)."""
     for i, b in enumerate(result.paths):
         for j, a in enumerate(result.paths):
-            if i == j or not _steps(a) < _steps(b) or a.cost > b.cost:
+            if i == j or not _features(a) < _features(b):
                 continue
-            if check_warranty and a.warranty and b.warranty and a.warranty.value < b.warranty.value:
+            if (
+                check_warranty
+                and a.warranty
+                and b.warranty
+                and b.warranty.value > a.warranty.ci_high
+            ):
                 continue
             raise AssertionError(f"path {i} is dominated by path {j}")
 
@@ -163,13 +211,6 @@ def test_the_reported_case_is_fixed(ensemble_world: StubWorld) -> None:
     assert stats.key == "recourse.reason.search_stats"
     assert stats.params["dominated"] >= 1  # type: ignore[operator]
     _assert_no_dominated_pair(result, check_warranty=True)
-    for i, a in enumerate(result.paths):  # and no path is "another path plus extras" at all
-        for j, b in enumerate(result.paths):
-            assert (
-                i == j
-                or not _steps(a) < _steps(b)
-                or (b.warranty and a.warranty and b.warranty.value > a.warranty.value)
-            )
 
 
 @pytest.mark.slow

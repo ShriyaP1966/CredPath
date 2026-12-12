@@ -10,10 +10,14 @@ warranty is noise to the person reading the list; (2) the `low_warranty` fallbac
 warranty alone and ignored diversity, so it surfaced near-duplicates.
 
 ## Decision
-* **Dominance filter.** Path B is dropped when another path's steps (same feature, same target value)
-  are a strict subset of B's, that path costs no more, and its warranty is no lower (always true
-  when no warranty is computed, since every feasible path already meets the target). A superset that
-  earns a *higher* warranty is a real trade-off and is kept.
+* **Dominance filter (rule changed 2026-12-12).** Path B is dropped when another path A changes a
+  strict subset of B's features and B's warranty is not above A's Wilson interval upper bound: B's
+  extra steps cannot be told apart from sampling noise. When no warranty is computed (plain search)
+  a superset is dropped, since every feasible path already meets the target. A superset whose
+  warranty is above A's whole interval is a real trade-off and is kept. The rule uses only values
+  already computed (warranties and their intervals): no new threshold. It compares features, not
+  target values, and does not look at cost. The earlier rule (same steps, cost no more, warranty no
+  lower) kept a "+1 step" path whose warranty gain was within sampling noise.
 * **Different feature sets on purpose.** After the cheapest path is found, the search is repeated once
   per feature of that path with that feature forbidden, adding genuinely different candidates to the
   pool. `recourse.diversity_penalty = 0` switches this off.

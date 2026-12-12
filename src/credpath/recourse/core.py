@@ -331,40 +331,34 @@ def diversified_search(
     return SearchOutcome(margin=margin, target=main.target, pool=pool, stats=stats)
 
 
-def _step_set(scored: Scored) -> frozenset[tuple[str, Scalar]]:
-    return frozenset((c.feature, c.to_value) for c in scored.state.changes)
-
-
 def drop_dominated(
     entries: Sequence[tuple[Scored, Warranty | None]],
 ) -> tuple[list[tuple[Scored, Warranty | None]], int]:
-    """Remove paths that are strictly worse versions of another path.
+    """Remove paths whose extra steps buy nothing measurable.
 
-    Path B is dominated by path A when A's steps are a strict subset of B's (same feature, same
-    target value), A is no more expensive, and A's warranty is at least B's (always true when no
-    warranty has been computed, because every feasible path already meets the target, so extra
-    steps buy nothing measurable). A path that adds steps *and* earns a higher warranty is a real
-    trade-off and is kept.
+    Path B is dropped when another path A changes a strict subset of B's features and B's warranty
+    is not above A's Wilson interval upper bound: B's extra steps cannot be told apart from
+    sampling noise in the warranty. When no warranty has been computed (plain search) every feasible
+    path already meets the target, so a path that only adds features is dropped. A path whose
+    warranty is above A's whole interval is a real trade-off and is kept. No threshold is involved:
+    only the warranties and intervals already computed are compared.
 
     Returns:
         ``(kept, n_dropped)``; ``kept`` preserves the input order.
     """
     kept: list[tuple[Scored, Warranty | None]] = []
     for candidate, c_warranty in entries:
-        c_steps = _step_set(candidate)
+        c_features = candidate.state.features
         dominated = False
         for other, o_warranty in entries:
-            if other is candidate:
-                continue
-            o_steps = _step_set(other)
-            if not o_steps < c_steps or other.state.cost > candidate.state.cost:
+            if other is candidate or not other.state.features < c_features:
                 continue
             if (
                 o_warranty is not None
                 and c_warranty is not None
-                and o_warranty.value < c_warranty.value
+                and c_warranty.value > o_warranty.ci_high
             ):
-                continue
+                continue  # the extra features raise the warranty beyond A's interval: keep B
             dominated = True
             break
         if not dominated:

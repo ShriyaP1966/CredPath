@@ -133,10 +133,15 @@ tests/        unit, property, contract; tests/support is dev-only (synthetic mod
 
 ## Honest limitations
 
-* **Everything measured so far is synthetic.** The synthetic model once scored an applicant 0.99 when
+* **The benchmark numbers are synthetic.** The synthetic model once scored an applicant 0.99 when
   the true risk was 0.09 (a bug in the test generator, since fixed); it shows why results on a made-up
   model prove the machinery, not the idea. No claim is made that CredPath beats DiCE or any other
   method; the benchmark code exists and its output is labelled SYNTHETIC until real data is used.
+* **The real-bundle checks are smoke tests, not an evaluation.** They ran on the public UCI Taiwan
+  credit-card default dataset (the bundle's background sample, not a test split): of 20 rejected
+  real rows, 7 got a feasible path, 12 got `no_feasible_path` and 1 got `low_warranty`, and recourse
+  latency and memory were measured on the real bundle. They show the machinery works on real data;
+  there is no real benchmark yet.
 * The warranty rests on an **assumed noise model** and a **proxy ensemble**; its interval covers
   sampling uncertainty only. Against step-like models it plateaus as noise grows.
 * Diversity of the returned paths is modest when one feature dominates the model.
