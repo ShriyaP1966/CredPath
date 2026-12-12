@@ -148,3 +148,10 @@ export interface EvidenceResponse {
   generated_at: string;
   charts: EvidenceChart[];
 }
+
+export interface VersionResponse {
+  version?: string;
+  model_version?: string;
+  bundle_hash?: string;
+  calibrated?: boolean | string;
+}

@@ -15,7 +15,7 @@ describe('WarrantyBadge', () => {
     const region = screen.getByRole('region', { name: 'Warranty explanation' });
     expect(region).toHaveTextContent(/estimated robustness under an assumed noise model/i);
     expect(region).toHaveTextContent(/real measurement error may differ/i);
-    expect(region).toHaveTextContent(/not a guarantee/i);
+    expect(region).toHaveTextContent(/not a promise/i);
     expect(region).toHaveTextContent('74% to 89%');
   });
 
