@@ -1,0 +1,12 @@
+{
+  "keys": {
+    "service.not_ready": {
+      "meaning": "the service is not ready to serve requests",
+      "params": []
+    },
+    "schema.not_available": {
+      "meaning": "the feature schema is not available",
+      "params": []
+    }
+  }
+}
