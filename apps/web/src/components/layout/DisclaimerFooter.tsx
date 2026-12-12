@@ -1,24 +1,37 @@
+import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { credPathApi } from '../../api/client';
 import { Wordmark } from './BrandMark';
 
 const UTILITY_LINKS = [
-  { key: 'shell.footer.methodology', to: '/evidence' },
-  { key: 'shell.footer.modelCard', to: '/console?tab=model' },
-  { key: 'shell.footer.privacy', to: '/evidence' },
+  { key: 'shell.footer.methodology', to: '/methodology' },
+  { key: 'shell.footer.modelCard', to: '/model-card' },
+  { key: 'shell.footer.privacy', to: '/privacy' },
 ] as const;
-
-function provenanceValue(value: string | undefined): string {
-  const trimmed = value?.trim();
-  return trimmed && trimmed.length > 0 ? trimmed : '-';
-}
 
 /** Persistent on every route: data provenance must never be ambiguous. */
 export function DisclaimerFooter() {
   const { t } = useTranslation();
-  const bundleId = provenanceValue(import.meta.env.VITE_BUNDLE_ID);
-  const modelVersion = provenanceValue(import.meta.env.VITE_MODEL_VERSION);
-  const calibratedAt = provenanceValue(import.meta.env.VITE_CALIBRATED_AT);
+  const versionQuery = useQuery({
+    queryKey: ['version'],
+    queryFn: credPathApi.getVersion,
+    retry: false,
+  });
+
+  const versionData = versionQuery.data;
+  const rawHash = versionData?.bundle_hash?.trim();
+  const bundleHash = rawHash && rawHash.length > 0 ? rawHash.slice(0, 12) : undefined;
+  const modelVersion = (versionData?.model_version ?? versionData?.version)?.trim() || undefined;
+  const calibratedValue =
+    versionData?.calibrated !== undefined
+      ? typeof versionData.calibrated === 'boolean'
+        ? versionData.calibrated
+          ? t('shell.footer.calibratedYes')
+          : t('shell.footer.calibratedNo')
+        : String(versionData.calibrated).trim() || undefined
+      : undefined;
+  const showProvenance = Boolean(bundleHash && modelVersion && calibratedValue);
 
   return (
     <footer className="border-t border-chrome-border bg-chrome text-on-chrome">
@@ -29,13 +42,15 @@ export function DisclaimerFooter() {
           <p className="max-w-md text-sm text-paper/70">
             {t('shell.disclaimer')} {t('shell.footerNote')}
           </p>
-          <p className="font-mono text-xs text-paper/60">
-            {t('shell.footer.provenance', {
-              bundle: bundleId,
-              model: modelVersion,
-              calibrated: calibratedAt,
-            })}
-          </p>
+          {showProvenance ? (
+            <p className="font-mono text-xs text-paper/60">
+              {t('shell.footer.provenance', {
+                bundle: bundleHash,
+                model: modelVersion,
+                calibrated: calibratedValue,
+              })}
+            </p>
+          ) : null}
         </div>
 
         <div className="space-y-4 md:justify-self-end md:text-right">
