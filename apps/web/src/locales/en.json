@@ -37,7 +37,7 @@
       "title": "Draft translation",
       "body": "This translation is a machine-assisted draft and has not been reviewed by a fluent speaker yet."
     },
-    "disclaimer": "Public/synthetic data, demonstration only.",
+    "disclaimer": "Public UCI Taiwan credit-card default dataset, demonstration only.",
     "footerNote": "CredPath is a decision-support prototype, not a lending system.",
     "menu": {
       "label": "Open navigation menu"
@@ -53,7 +53,9 @@
       "github": "GitHub",
       "linksLabel": "Utility links",
       "license": "MIT License · decision-support prototype",
-      "provenance": "Bundle {{bundle}} · Model {{model}} · Calibrated {{calibrated}}"
+      "provenance": "Bundle {{bundle}} · Model {{model}} · Calibrated {{calibrated}}",
+      "calibratedYes": "Yes",
+      "calibratedNo": "No"
     }
   },
   "home": {
@@ -78,7 +80,11 @@
       "warranty": "Recourse warranty: {{percent}}% (95% CI: {{low}}–{{high}}%)",
       "warrantyPending": "Recourse warranty: pending interval",
       "sampleDisclaimer": "Sample applicant only. Not a real lending decision.",
-      "stepArrow": "→"
+      "stepArrow": "→",
+      "liveBadge": "Live API",
+      "demoSummary": "Row {{row}} (model risk {{risk}}) from the public UCI Taiwan credit-card default dataset.",
+      "demoPathTitle": "Example feasible path",
+      "demoStepLabel": "Recent repayment status: reduce from 2 to 1"
     },
     "ladder": {
       "title": "Five clear decision states",
@@ -507,5 +513,72 @@
   "brand": {
     "cred": "Cred",
     "path": "Path"
+  },
+  "docsPages": {
+    "methodology": {
+      "eyebrow": "Methodology",
+      "title": "How Recourse Warranty works",
+      "intro": "Recourse Warranty measures robustness under an assumed noise model—an estimate with a confidence interval, not a promise.",
+      "sections": {
+        "meaning": {
+          "title": "What the warranty measures",
+          "body": "For a candidate path, we compute the share of bootstrap-retrained warranty-ensemble models that approve the modified applicant (model-shift validity) and the share of noisy input copies approved by the main model (noise validity). The reported warranty is the minimum of those two shares, paired with a Wilson score confidence interval."
+        },
+        "notMeaning": {
+          "title": "What it does not mean",
+          "body": "The warranty is not a promise that an application will be approved in the future. The bootstrap ensemble is a proxy for retraining, not a lender's actual next model, and the confidence interval reflects sampling uncertainty only—not whether our noise assumptions match reality."
+        },
+        "noiseModel": {
+          "title": "The assumed Gaussian noise model",
+          "body": "Each numeric input with declared measurement noise is perturbed using independent Gaussian noise centred on the reported value (absolute sigma in feature units, or relative sigma as a fraction of the applicant's own value), clipped to schema bounds, with derived features recomputed."
+        },
+        "limits": {
+          "title": "Honest limits",
+          "body": "If real measurement error has heavy tails, correlated shifts, or distribution drift, true robustness will differ. Paths that fall below the policy target are reported openly as low warranty or no feasible path."
+        }
+      }
+    },
+    "modelCard": {
+      "eyebrow": "Model card",
+      "title": "CredPath scoring and recourse summary",
+      "intro": "CredPath is a decision-support prototype on the public UCI Taiwan credit-card default dataset, not a real lending system.",
+      "sections": {
+        "intendedUse": {
+          "title": "Intended use and scope",
+          "body": "Built for credit-risk and compliance-review exploration to explain automated decisions, surface feasible recourse paths, and hold unstable decisions for human review. It supports audit-readiness and is not for production lending."
+        },
+        "dataModel": {
+          "title": "Dataset and model artifacts",
+          "body": "Trained on the public UCI Taiwan credit-card default dataset with fixed-seed splits. Models are stored as LightGBM text or ONNX files with JSON calibration and preprocessing metadata, verified by SHA-256 against manifest.json."
+        },
+        "fairness": {
+          "title": "Protected attributes and fairness",
+          "body": "Protected attributes declared in the schema are excluded from model inputs and recourse moves, and used only in group parity audits. Excluding protected attributes does not by itself ensure fairness."
+        },
+        "limitations": {
+          "title": "Known limitations",
+          "body": "Demo cases from background rows are smoke tests showing the machinery on real data, not full benchmark evaluations. Separate ensembles are used to compute and evaluate warranties."
+        }
+      }
+    },
+    "privacy": {
+      "eyebrow": "Privacy & threat model",
+      "title": "Data minimization and security controls",
+      "intro": "CredPath collects no real customer records and enforces schema-level and runtime safeguards.",
+      "sections": {
+        "privacy": {
+          "title": "Data minimization (DPDP-minded hygiene)",
+          "body": "Only public or clearly labelled synthetic data is used. Forms are generated from the schema, protected traits are excluded from scoring, and structured logs record IDs and hashes rather than raw applicant records."
+        },
+        "integrity": {
+          "title": "Model and expression safety",
+          "body": "No pickle or untrusted serialization is used; models are LightGBM text or ONNX files verified via SHA-256. Derived-feature formulas run inside a restricted simpleeval sandbox with no attribute access. Lender console API keys remain in tab memory only."
+        },
+        "openRisks": {
+          "title": "Tracked risks and mitigations",
+          "body": "Recourse gaming is constrained by schema immutability, plausibility checks, lead times, and rounded outputs. Per-key/per-IP rate limits, burst throttling against model extraction, and full reliability gating remain tracked API/ML responsibilities."
+        }
+      }
+    }
   }
 }

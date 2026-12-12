@@ -10,6 +10,9 @@ const CheckPage = lazy(() => import('./pages/CheckPage'));
 const ReportPage = lazy(() => import('./pages/ReportPage'));
 const ConsolePage = lazy(() => import('./pages/ConsolePage'));
 const EvidencePage = lazy(() => import('./pages/EvidencePage'));
+const MethodologyPage = lazy(() => import('./pages/MethodologyPage'));
+const ModelCardPage = lazy(() => import('./pages/ModelCardPage'));
+const PrivacyThreatPage = lazy(() => import('./pages/PrivacyThreatPage'));
 
 function RouteLoadingFallback() {
   const { t } = useTranslation();
@@ -70,6 +73,30 @@ export function App() {
           element={
             <Suspense fallback={<RouteLoadingFallback />}>
               <EvidencePage />
+            </Suspense>
+          }
+        />
+        <Route
+          path="/methodology"
+          element={
+            <Suspense fallback={<RouteLoadingFallback />}>
+              <MethodologyPage />
+            </Suspense>
+          }
+        />
+        <Route
+          path="/model-card"
+          element={
+            <Suspense fallback={<RouteLoadingFallback />}>
+              <ModelCardPage />
+            </Suspense>
+          }
+        />
+        <Route
+          path="/privacy"
+          element={
+            <Suspense fallback={<RouteLoadingFallback />}>
+              <PrivacyThreatPage />
             </Suspense>
           }
         />
