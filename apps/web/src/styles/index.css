@@ -53,7 +53,12 @@
   --font-display: var(--cp-font-display);
   --font-mono: var(--cp-font-mono);
 
+  --text-xs: var(--cp-font-size-xs);
+  --text-sm: var(--cp-font-size-sm);
+  --text-base: var(--cp-font-size-base);
+
   --radius-sm: var(--cp-radius-sm);
+  --radius-badge: var(--cp-radius-badge);
   --radius-control: var(--cp-radius-control);
   --radius-md: var(--cp-radius-md);
   --radius-card: var(--cp-radius-card);
@@ -73,6 +78,7 @@
 
   body {
     @apply bg-canvas text-ink font-sans;
+    font-size: var(--cp-font-size-base);
     line-height: var(--cp-line-height-base);
     margin: 0;
     min-height: 100dvh;
