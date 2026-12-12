@@ -21,6 +21,7 @@ from credpath.common.models import (
     Warranty,
 )
 from credpath.recourse import emitted_keys
+from credpath.recourse import search as search_module
 from credpath.recourse.keys import ALL_KEYS, FEATURE_VALUE_PARAMS, PARAMS_BY_KEY, REGISTRY
 from credpath.recourse.output import round_result
 from credpath.recourse.search import find_paths
@@ -130,7 +131,9 @@ def test_rounding_keeps_warranty_invariants(
         n_models=20,
         n_noise=200,
     )
-    step = RecourseStep(feature="f", **{"from": 1, "to": 2}, lead_time_months=0, cost=0.123456)
+    step = RecourseStep.model_validate(
+        {"feature": "f", "from": 1, "to": 2, "lead_time_months": 0, "cost": 0.123456}
+    )
     path = RecoursePath(
         steps=[step], cost=0.123456, lead_time_months=0, predicted_risk=0.123456, warranty=warranty
     )
@@ -297,12 +300,23 @@ def _overlap(result: RecourseResult) -> int:
     return sum(len(a & b) for i, a in enumerate(sets) for b in sets[i + 1 :])
 
 
-def test_diversity_penalty_reduces_shared_features(world: StubWorld) -> None:
+def test_diversity_penalty_reduces_shared_features(
+    world: StubWorld, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The penalty alone must lower the total feature overlap between returned paths.
+
+    The dominance filter also removes overlapping paths (a path that only adds features to
+    another is dropped), and it can leave a penalised search with *more* surviving paths than an
+    unpenalised one, which raises the summed overlap. The two effects are measured separately:
+    here the filter is switched off so only the penalty differs; the filter has its own tests in
+    ``test_dominance.py``.
+    """
+    monkeypatch.setattr(search_module, "drop_dominated", lambda entries: (list(entries), 0))
     indices = world.rejected_indices()[:40]
     without = sum(_overlap(_search(world, i, diversity_penalty=0.0)) for i in indices)
     with_penalty = sum(_overlap(_search(world, i, diversity_penalty=10.0)) for i in indices)
-    assert with_penalty <= without
     assert without > 0  # the comparison is meaningful: undiversified paths do overlap
+    assert with_penalty < without
 
 
 def test_paths_always_differ_in_at_least_one_feature(results: list[RecourseResult]) -> None:
