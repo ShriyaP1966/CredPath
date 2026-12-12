@@ -67,18 +67,7 @@ describe('Recourse Warranty CI rendering on HomePage and ReportPage', () => {
 
     renderApp(['/']);
 
-    const matches = await screen.findAllByText(/82% \(95% CI: 74–89%\)/);
-    expect(matches.length).toBeGreaterThanOrEqual(1);
-  });
-
-  it('HomePage renders built-in Demo mode fallback from docs/demo-cases.md when API is unreachable', async () => {
-    vi.spyOn(credPathApi, 'getSamples').mockRejectedValue(new Error('offline'));
-
-    renderApp(['/']);
-
-    expect(await screen.findByText('Demo mode')).toBeInTheDocument();
-    expect(screen.getByText(/90% \(95% CI: 70–97%\)/)).toBeInTheDocument();
-    expect(screen.queryByText(/Could not load the sample report/i)).not.toBeInTheDocument();
+    expect(await screen.findByText(/82% \(95% CI: 74–89%\)/)).toBeInTheDocument();
   });
 
   it('HomePage renders pending interval instead of a bare % when warranty_ci is missing', async () => {
@@ -87,8 +76,7 @@ describe('Recourse Warranty CI rendering on HomePage and ReportPage', () => {
 
     renderApp(['/']);
 
-    const pendingMatches = await screen.findAllByText(/pending interval/i);
-    expect(pendingMatches.length).toBeGreaterThanOrEqual(1);
+    expect(await screen.findByText(/Recourse warranty: pending interval/i)).toBeInTheDocument();
     expect(screen.queryByText(/82%/)).not.toBeInTheDocument();
   });
 

@@ -119,7 +119,7 @@
       },
       "warranty": {
         "title": "Recourse warranty",
-        "body": "Each path is tested against updated models and shown with a confidence range, never as a guarantee."
+        "body": "Each path is tested against updated models and shown with a confidence range, never as a promise."
       },
       "reliability": {
         "title": "Reliability gate",
@@ -256,7 +256,7 @@
       "title": "Recourse warranty",
       "headline": "Recourse warranty: {{percent}}% (95% CI: {{low}}–{{high}}%)",
       "headlineShort": "Recourse warranty: pending interval",
-      "explainer": "Estimated robustness under an assumed noise model: how often this path still works if the model is retrained or inputs vary under our assumed measurement noise. Real measurement error may differ. This is an estimate with a confidence interval, not a guarantee.",
+      "explainer": "Estimated robustness under an assumed noise model: how often this path still works if the model is retrained or inputs vary under our assumed measurement noise. Real measurement error may differ. This is an estimate with a confidence interval, not a promise.",
       "pending": "Checking how reliable this path is...",
       "stable": "Reliability gate: reasoning stable",
       "verifying": "Reliability gate: held while reasoning is checked",
@@ -280,30 +280,30 @@
     "popoverLabel": "Warranty explanation",
     "rangeLabel": "Checked range (95% CI): {{low}}% to {{high}}%.",
     "rangeLabelPending": "Confidence interval is pending.",
-    "descriptionPending": "Estimated robustness under an assumed noise model is still computing its confidence interval. Real measurement error may differ; this is an estimate, not a guarantee.",
+    "descriptionPending": "Estimated robustness under an assumed noise model is still computing its confidence interval. Real measurement error may differ; this is an estimate, not a promise.",
     "high": {
       "label": "Strong warranty ({{percent}}%, 95% CI: {{low}}–{{high}}%)",
       "labelPending": "Strong warranty (pending interval)",
       "title": "Strong warranty",
-      "description": "Estimated robustness under an assumed noise model: this step held up in {{percent}}% (95% CI: {{low}}–{{high}}%) of checks. Real measurement error may differ; this is an estimate, not a guarantee."
+      "description": "Estimated robustness under an assumed noise model: this step held up in {{percent}}% (95% CI: {{low}}–{{high}}%) of checks. Real measurement error may differ; this is an estimate, not a promise."
     },
     "medium": {
       "label": "Moderate warranty ({{percent}}%, 95% CI: {{low}}–{{high}}%)",
       "labelPending": "Moderate warranty (pending interval)",
       "title": "Moderate warranty",
-      "description": "Estimated robustness under an assumed noise model: this step held up in {{percent}}% (95% CI: {{low}}–{{high}}%) of checks. Real measurement error may differ; this is an estimate, not a guarantee."
+      "description": "Estimated robustness under an assumed noise model: this step held up in {{percent}}% (95% CI: {{low}}–{{high}}%) of checks. Real measurement error may differ; this is an estimate, not a promise."
     },
     "low": {
       "label": "Low warranty ({{percent}}%, 95% CI: {{low}}–{{high}}%)",
       "labelPending": "Low warranty (pending interval)",
       "title": "Low warranty",
-      "description": "Estimated robustness under an assumed noise model: this step only held up in {{percent}}% (95% CI: {{low}}–{{high}}%) of checks. Real measurement error may differ; this is an estimate, not a guarantee, and human review is recommended."
+      "description": "Estimated robustness under an assumed noise model: this step only held up in {{percent}}% (95% CI: {{low}}–{{high}}%) of checks. Real measurement error may differ; this is an estimate, not a promise, and human review is recommended."
     },
     "none": {
       "label": "No warranty ({{percent}}%, 95% CI: {{low}}–{{high}}%)",
       "labelPending": "No warranty (pending interval)",
       "title": "No warranty",
-      "description": "Estimated robustness under an assumed noise model: this step did not hold up reliably ({{percent}}%, 95% CI: {{low}}–{{high}}%). Real measurement error may differ; this is an estimate, not a guarantee."
+      "description": "Estimated robustness under an assumed noise model: this step did not hold up reliably ({{percent}}%, 95% CI: {{low}}–{{high}}%). Real measurement error may differ; this is an estimate, not a promise."
     }
   },
   "chart": {

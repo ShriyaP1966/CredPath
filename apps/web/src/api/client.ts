@@ -8,6 +8,7 @@ import type {
   FieldValue,
   SampleApplicant,
   SchemaResponse,
+  VersionResponse,
 } from './types';
 
 export class ApiError extends Error {
@@ -82,4 +83,6 @@ export const credPathApi = {
     }),
 
   getEvidence: () => requestJson<EvidenceResponse>('/v1/metrics/evidence'),
+
+  getVersion: () => requestJson<VersionResponse>('/version'),
 };
