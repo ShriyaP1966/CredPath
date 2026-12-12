@@ -1,9 +1,15 @@
-
 service_name: CredPath API
 version: "0.1.0"
 
 host: 127.0.0.1
 port: 8000
 
-schema_path: configs/schemas/taiwan_default.schema.yaml
+# Directory of the verified model bundle (contains schema.yaml, manifest.json, models).
+# Overridable at deploy time with the CREDPATH_BUNDLE environment variable.
+bundle_dir: artifacts/taiwan_default/v0
 
+# Request-body limit in bytes (rules: validate every input, body-size limit).
+max_body_bytes: 65536
+
+# Capacity of the in-memory recourse cache (entries).
+recourse_cache_entries: 64
