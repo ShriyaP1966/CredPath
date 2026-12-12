@@ -1,0 +1,38 @@
+# Render Blueprint for the CredPath API (free plan, no credit card).
+# Docs: https://docs.render.com/blueprint-spec
+#
+# The service runs the FastAPI app from this repository. Configuration comes from environment
+# variables; nothing secret lives in this file or in the repository.
+#
+# CREDPATH_API_KEY is deliberately NOT set: M2's browser frontend cannot keep a secret, so the
+# public demo runs without the API-key guard. /readyz reports that the key is not configured.
+# Set it in the Render dashboard only for a private deployment.
+#
+# CREDPATH_CORS_ORIGINS is intentionally NOT set here: the real origin is M2's Vercel URL,
+# which is not known in this repository. Set it in the Render dashboard as a comma-separated
+# list (for example https://<m2-project>.vercel.app). Leaving it unset means no CORS header
+# is sent, which is the safe default for a browser client that is not yet allow-listed.
+#
+# The platform's PORT variable is picked up by credpath.api.run (12-factor convention), so no
+# port is hard-coded here.
+
+services:
+  - type: web
+    name: credpath-api
+    runtime: python
+    plan: free
+    region: singapore
+    buildCommand: pip install -e ".[api]" lightgbm scikit-learn pyarrow
+    startCommand: python -m credpath.api.run
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.11.9"
+      - key: CREDPATH_CONFIG
+        value: configs/app.yaml
+      # Bind to all interfaces so Render's router can reach the service (app.yaml binds to
+      # 127.0.0.1 for local development).
+      - key: CREDPATH_API_HOST
+        value: 0.0.0.0
+      # The verified model bundle, committed in this repository.
+      - key: CREDPATH_BUNDLE
+        value: artifacts/taiwan_default/v0
