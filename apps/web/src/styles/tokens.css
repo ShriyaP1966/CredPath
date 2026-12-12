@@ -1,0 +1,201 @@
+/*
+ * CredPath design tokens — the single source of truth for color, type,
+ * spacing, radius, elevation and focus. Components must not contain hex
+ * values or ad-hoc color names.
+ *
+ * Brand system: Option A · Ledger Teal. Ink chrome frames a Paper workspace.
+ * Every text/background pair below is checked in src/styles/tokens.test.ts:
+ *   - normal text  >= 4.5:1 (WCAG 2.2 AA, 1.4.3)
+ *   - UI borders   >= 3:1   (WCAG 2.2 AA, 1.4.11)
+ */
+
+:root {
+  color-scheme: light;
+
+  /* Surfaces and text */
+  --cp-color-canvas: #f5f8f6;
+  --cp-color-surface: #ffffff;
+  --cp-color-surface-subtle: #eef3f1;
+  --cp-color-chrome: #0b2530;
+  --cp-color-on-chrome: #f5f8f6;
+  --cp-color-ink: #0b2530;
+  --cp-color-ink-muted: #3f5760;
+  --cp-color-ink-subtle: #4a646d;
+  --cp-color-on-ink: #f5f8f6;
+  --cp-color-on-mint: #0b2530;
+
+  /* Brand and interaction */
+  --cp-color-brand: #0f766e;
+  --cp-color-brand-strong: #0c5e58;
+  --cp-color-on-brand: #ffffff;
+  --cp-color-focus: #0f766e;
+
+  /* Ledger accents (arrow, highlights, caution) */
+  --cp-color-paper: #f5f8f6;
+  --cp-color-mint: #cdefe6;
+  --cp-color-mint-soft: #edf9f5;
+  --cp-color-disclaimer: #e8f4f0;
+  --cp-color-amber: #e8a33d;
+
+  /* Lines */
+  --cp-color-line: #d5e0dc;
+  --cp-color-line-strong: #7f948d;
+
+  /* Charts (all data bars >= 3:1 against surface and canvas) */
+  --cp-color-chart-positive: #0f766e;
+  --cp-color-chart-negative: #8c2318;
+  --cp-color-chart-neutral: #0b2530;
+  --cp-color-chart-track: #d5e0dc;
+
+  /* Status ladder: icon + text + color, never color alone.
+     Each status has its own icon shape in StatusBadge.tsx. */
+  --cp-status-approved-fg: #0f5132;
+  --cp-status-approved-bg: #e6f5ee;
+  --cp-status-approved-border: #2f7d4f;
+
+  --cp-status-approved-verified-fg: #0b2530;
+  --cp-status-approved-verified-bg: #cdefe6;
+  --cp-status-approved-verified-border: #0f766e;
+
+  --cp-status-review-fg: #7a4b06;
+  --cp-status-review-bg: #fef6e4;
+  --cp-status-review-border: #92610a;
+
+  --cp-status-rejected-with-path-fg: #8c2318;
+  --cp-status-rejected-with-path-bg: #fdf2ef;
+  --cp-status-rejected-with-path-border: #9a4a1f;
+
+  --cp-status-rejected-no-path-fg: #263238;
+  --cp-status-rejected-no-path-bg: #f3f4f6;
+  --cp-status-rejected-no-path-border: #64748b;
+
+  /* Typography (self-hosted only: Plus Jakarta Sans, Inter + Noto families) */
+  --cp-font-display: 'Plus Jakarta Sans', 'Inter', 'Noto Sans Devanagari', 'Noto Sans Oriya',
+    system-ui, sans-serif;
+  --cp-font-sans:
+    'Inter', 'Noto Sans Devanagari', 'Noto Sans Oriya', system-ui, -apple-system, 'Segoe UI',
+    sans-serif;
+  --cp-font-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', 'Menlo', 'Consolas', monospace;
+
+  --cp-font-size-xs: 0.75rem;
+  --cp-font-size-sm: 0.875rem;
+  --cp-font-size-base: 1rem;
+  --cp-font-size-lg: 1.125rem;
+  --cp-font-size-xl: 1.25rem;
+  --cp-font-size-2xl: 1.5rem;
+  --cp-font-size-3xl: 1.875rem;
+  --cp-font-size-4xl: 2.25rem;
+  --cp-font-size-5xl: 2.5rem;
+
+  --cp-line-height-tight: 1.15;
+  --cp-line-height-base: 1.55;
+  --cp-line-height-script: 1.65;
+
+  /* Spacing scale (4 px base) */
+  --cp-space-1: 0.25rem;
+  --cp-space-2: 0.5rem;
+  --cp-space-3: 0.75rem;
+  --cp-space-4: 1rem;
+  --cp-space-5: 1.25rem;
+  --cp-space-6: 1.5rem;
+  --cp-space-8: 2rem;
+  --cp-space-10: 2.5rem;
+  --cp-space-12: 3rem;
+  --cp-space-16: 4rem;
+  --cp-space-gutter: clamp(1rem, 4vw, 2rem);
+
+  /* Radius */
+  --cp-radius-sm: 0.25rem;
+  --cp-radius-control: 0.5rem;
+  --cp-radius-md: 0.5rem;
+  --cp-radius-card: 0.75rem;
+  --cp-radius-lg: 0.75rem;
+  --cp-radius-pill: 9999px;
+
+  /* Elevation */
+  --cp-shadow-card: 0 1px 2px rgb(11 37 48 / 0.05), 0 6px 18px rgb(11 37 48 / 0.04);
+
+  /* Focus and layout */
+  --cp-focus-width: 2px;
+  --cp-focus-offset: 2px;
+  --cp-layout-max: 77.5rem;
+  --cp-container-max: 77.5rem;
+  --cp-topbar-height: 4rem;
+  --cp-tap-target-min: 2.75rem;
+
+  /* Motion */
+  --cp-duration-fast: 120ms;
+  --cp-duration-base: 200ms;
+}
+
+/* Devanagari and Odia matras need a little extra room at 200% zoom. */
+:lang(hi),
+:lang(or) {
+  --cp-line-height-base: 1.65;
+}
+
+/* Dark theme adapted from Option A Ledger Teal.
+   Every text/background and border/surface pair is verified in tokens.test.ts. */
+:root[data-theme='dark'],
+.dark {
+  color-scheme: dark;
+
+  /* Surfaces and text */
+  --cp-color-canvas: #08171e;
+  --cp-color-surface: #0e242e;
+  --cp-color-surface-subtle: #14313d;
+  --cp-color-chrome: #061218;
+  --cp-color-on-chrome: #f5f8f6;
+  --cp-color-ink: #ecf4f1;
+  --cp-color-ink-muted: #b5c9c3;
+  --cp-color-ink-subtle: #94ada6;
+  --cp-color-on-ink: #08171e;
+  --cp-color-on-mint: #0b2530;
+
+  /* Brand and interaction */
+  --cp-color-brand: #2dd4bf;
+  --cp-color-brand-strong: #5eead4;
+  --cp-color-on-brand: #061e1c;
+  --cp-color-focus: #5eead4;
+
+  /* Ledger accents */
+  --cp-color-paper: #f5f8f6;
+  --cp-color-mint: #cdefe6;
+  --cp-color-mint-soft: #123338;
+  --cp-color-disclaimer: #102a34;
+  --cp-color-amber: #f5b951;
+
+  /* Lines */
+  --cp-color-line: #1f3b47;
+  --cp-color-line-strong: #6b8f9c;
+
+  /* Charts */
+  --cp-color-chart-positive: #2dd4bf;
+  --cp-color-chart-negative: #f87171;
+  --cp-color-chart-neutral: #94ada6;
+  --cp-color-chart-track: #1f3b47;
+
+  /* Status ladder */
+  --cp-status-approved-fg: #a7f3d0;
+  --cp-status-approved-bg: #0f3325;
+  --cp-status-approved-border: #34d399;
+
+  --cp-status-approved-verified-fg: #99f6e4;
+  --cp-status-approved-verified-bg: #10343a;
+  --cp-status-approved-verified-border: #2dd4bf;
+
+  --cp-status-review-fg: #fde68a;
+  --cp-status-review-bg: #38280b;
+  --cp-status-review-border: #f59e0b;
+
+  --cp-status-rejected-with-path-fg: #fecaca;
+  --cp-status-rejected-with-path-bg: #3d1515;
+  --cp-status-rejected-with-path-border: #f87171;
+
+  --cp-status-rejected-no-path-fg: #cbd5e1;
+  --cp-status-rejected-no-path-bg: #1e293b;
+  --cp-status-rejected-no-path-border: #64748b;
+
+  /* Elevation */
+  --cp-shadow-card: 0 1px 2px rgb(0 0 0 / 0.35), 0 6px 18px rgb(0 0 0 / 0.25);
+}

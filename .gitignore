@@ -44,3 +44,31 @@ CredPath_*.pdf
 
 # Agent local state
 .claude/settings.local.json
+
+# Lighhouse playwright report and test results
+.lighthouseci/
+test-results/
+playwright-report/
+*.tsbuildinfo
+__pycache__/
+*.py[cod]
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

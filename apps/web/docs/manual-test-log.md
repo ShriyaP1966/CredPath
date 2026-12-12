@@ -1,0 +1,23 @@
+# CredPath Frontend Manual Test Log
+
+**Status:** Automated checks filled on 2026-12-12. Human-observable rows remain `PENDING` — do not mark rows `PASS` until actually executed and observed by a person other than the author.
+
+**Last automated run:** 2026-12-12 14:18 IST — `npm run test:e2e` (25/25 passed) and `npx lhci autorun` (all assertions passed).
+
+## Checklist (from `CredPath_Member2_Frontend_UX.md` Section 6)
+
+| # | Check | Target / Route | Expected Outcome | Status | Tester | Date | Notes |
+|---|-------|----------------|------------------|--------|--------|------|-------|
+| 1 | **Keyboard only** | `/` → `/demo` → `/report/:id` → path → what-if → review | Every control reachable, visible focus, no traps, skip link moves focus to `#main-content` | `PENDING` | — | — | Machine evidence: keyboard-only e2e flow passes and skip link is the first tab stop. Look for: unplug the mouse, Tab through the full flow, confirm visible focus, no trap, skip link moves focus to main. |
+| 2 | **Screen reader (NVDA)** | `/report/:id` | Headings in order, status announced, chart table alternative read, warranty badge explained, `aria-live` progress announced | `PENDING` | — | — | Needs NVDA (not automatable). Look for: heading order, status announced, chart table alternative read, warranty badge explanation, `aria-live` progress announced. |
+| 3 | **Zoom and width** | All routes at 200% & 400% zoom, `360 px` viewport | No horizontal page scrolling, no clipped or overlapping text | `PENDING` | — | — | Machine evidence: e2e asserts no horizontal overflow at 360×800 and 1280×800. Look for: 200% and 400% browser zoom on every route, no clipped or overlapping text. |
+| 4 | **Color-blind simulation** | `/` & `/report/:id` (Chrome DevTools → Rendering) | All 5 statuses and warranty levels distinguishable by icon + text | `PENDING` | — | — | Machine evidence: statuses render `StatusIcon` + text via `StatusBadge`. Look for: DevTools → Rendering → deuteranopia/protanopia/tritanopia; all 5 statuses and warranty levels distinguishable by icon + text. |
+| 5 | **Reduced motion** | OS "reduce motion" enabled | No non-essential animation or transitions | `PASS` | Automated (Playwright) | 2026-12-12 | Runtime with `prefers-reduced-motion: reduce`: max transition/animation 0.01 ms, 0 elements with non-essential motion, `scroll-behavior: auto` (`index.css:101-110`). |
+| 6 | **Language switch** | English ↔ Hindi across all routes | Visible text updates, `<html lang>` updates (`en`/`hi`), draft banner shows for `hi`, fonts render cleanly | `PASS` | Automated (Playwright) | 2026-12-12 | e2e passes: visible text updates, `<html lang>` switches `en`↔`hi`, draft-translation notice shows (`i18n/index.ts:76`, `Shell.test.tsx:43-51`). Font rendering not visually judged. |
+| 7 | **Real data check** | Rejected applicant on `/report/:id` vs `curl /v1/decisions/:id` | On-screen score, threshold, reasons, and warranty match API JSON | `PENDING` | — | — | Blocked on M4 live API. |
+| 8 | **What-if real flip** | `/report/:id` slider moved to recommended path value | Decision status/score genuinely updates via `POST /v1/decisions/:id/what-if` (verify in Network tab) | `PENDING` | — | — | Blocked on M4 live API. |
+| 9 | **Error states** | Stop API while UI is open and click around | Friendly error alert + retry button works after restart; no blank screen | `PENDING` | — | — | Look for: stop the API, click around, friendly alert + working retry after restart, no blank screen. |
+| 10 | **Schema swap test** | Change 1 feature `label_key` in locale & 1 bound in schema YAML | `/check` form updates with no code change | `PENDING` | — | — | Blocked on M4/M1 schema YAML. |
+| 11 | **Production bundle** | `npm run build` in `apps/web` | `check-bundle-mocks.mjs` reports no `msw` markers in `dist/` | `PASS` | Automated (build) | 2026-12-12 | Re-ran `npm run build`: success; `check-bundle-mocks` → "no MSW/dev-mock markers in dist"; initial JS gzip `128.99 kB`. |
+| 12 | **Automated scans** | `npm run test:e2e` (axe) & `npm run lhci` | 0 serious/critical axe violations; Lighthouse Accessibility >= 95, LCP < 2.5s, initial JS < 200 KB gzip | `PASS` | Automated (Playwright + LHCI) | 2026-12-12 | axe: 0 serious/critical across 7 routes × 2 viewports (25/25 e2e pass). LHCI 13.8.0: Accessibility 100, Performance 100, LCP 905 ms, script transfer 126.42 kB — all 3 assertions pass. |
+| 13 | **Phone check** | Deployed URL on mobile data (`360 px`) | Usable layout, loads within budget | `PENDING` | — | — | Blocked on M4 H11 deployed URLs. Look for: 360 px on mobile data, usable layout within budget. |

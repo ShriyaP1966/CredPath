@@ -1,0 +1,132 @@
+@import 'tailwindcss';
+@import './tokens.css';
+
+/* Expose tokens as Tailwind utilities: bg-canvas, text-ink, border-line, ... */
+@theme inline {
+  --color-canvas: var(--cp-color-canvas);
+  --color-paper: var(--cp-color-paper);
+  --color-surface: var(--cp-color-surface);
+  --color-surface-subtle: var(--cp-color-surface-subtle);
+  --color-chrome: var(--cp-color-chrome);
+  --color-on-chrome: var(--cp-color-on-chrome);
+  --color-ink: var(--cp-color-ink);
+  --color-ink-muted: var(--cp-color-ink-muted);
+  --color-ink-subtle: var(--cp-color-ink-subtle);
+  --color-on-ink: var(--cp-color-on-ink);
+  --color-on-mint: var(--cp-color-on-mint);
+  --color-brand: var(--cp-color-brand);
+  --color-brand-strong: var(--cp-color-brand-strong);
+  --color-on-brand: var(--cp-color-on-brand);
+  --color-mint: var(--cp-color-mint);
+  --color-mint-soft: var(--cp-color-mint-soft);
+  --color-disclaimer: var(--cp-color-disclaimer);
+  --color-amber: var(--cp-color-amber);
+  --color-focus: var(--cp-color-focus);
+  --color-line: var(--cp-color-line);
+  --color-line-strong: var(--cp-color-line-strong);
+  --color-chart-positive: var(--cp-color-chart-positive);
+  --color-chart-negative: var(--cp-color-chart-negative);
+  --color-chart-neutral: var(--cp-color-chart-neutral);
+  --color-chart-track: var(--cp-color-chart-track);
+
+  --color-status-approved-fg: var(--cp-status-approved-fg);
+  --color-status-approved-bg: var(--cp-status-approved-bg);
+  --color-status-approved-border: var(--cp-status-approved-border);
+  --color-status-approved-verified-fg: var(--cp-status-approved-verified-fg);
+  --color-status-approved-verified-bg: var(--cp-status-approved-verified-bg);
+  --color-status-approved-verified-border: var(--cp-status-approved-verified-border);
+  --color-status-review-fg: var(--cp-status-review-fg);
+  --color-status-review-bg: var(--cp-status-review-bg);
+  --color-status-review-border: var(--cp-status-review-border);
+  --color-status-rejected-with-path-fg: var(--cp-status-rejected-with-path-fg);
+  --color-status-rejected-with-path-bg: var(--cp-status-rejected-with-path-bg);
+  --color-status-rejected-with-path-border: var(--cp-status-rejected-with-path-border);
+  --color-status-rejected-no-path-fg: var(--cp-status-rejected-no-path-fg);
+  --color-status-rejected-no-path-bg: var(--cp-status-rejected-no-path-bg);
+  --color-status-rejected-no-path-border: var(--cp-status-rejected-no-path-border);
+
+  --font-sans: var(--cp-font-sans);
+  --font-display: var(--cp-font-display);
+  --font-mono: var(--cp-font-mono);
+
+  --radius-sm: var(--cp-radius-sm);
+  --radius-control: var(--cp-radius-control);
+  --radius-md: var(--cp-radius-md);
+  --radius-card: var(--cp-radius-card);
+  --radius-lg: var(--cp-radius-lg);
+  --radius-pill: var(--cp-radius-pill);
+
+  --shadow-card: var(--cp-shadow-card);
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    scroll-padding-top: calc(var(--cp-topbar-height) + var(--cp-space-4));
+  }
+
+  body {
+    @apply bg-canvas text-ink font-sans;
+    line-height: var(--cp-line-height-base);
+    margin: 0;
+    min-height: 100dvh;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--cp-font-display);
+    line-height: var(--cp-line-height-tight);
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  /* One visible focus treatment for every control, in both themes. */
+  :focus-visible {
+    outline: var(--cp-focus-width) solid var(--cp-color-focus);
+    outline-offset: var(--cp-focus-offset);
+  }
+
+  /* Interactive elements stay at least 44x44 CSS px (WCAG 2.2 2.5.8). */
+  button,
+  [role='button'],
+  a {
+    touch-action: manipulation;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+
+  @media print {
+    header,
+    footer,
+    .cp-no-print {
+      display: none !important;
+    }
+
+    body {
+      background: var(--cp-color-surface);
+      color: var(--cp-color-ink);
+    }
+
+    main {
+      padding: 0 !important;
+    }
+
+    a[href]::after {
+      content: '';
+    }
+  }
+}

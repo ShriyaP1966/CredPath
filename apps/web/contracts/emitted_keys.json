@@ -1,0 +1,95 @@
+{
+  "keys": {
+    "path.roadmap.milestone": {
+      "meaning": "steps achievable by this month",
+      "params": [
+        "months",
+        "n_steps"
+      ]
+    },
+    "path.step.change_category": {
+      "meaning": "move to another category",
+      "params": [
+        "feature",
+        "from",
+        "to",
+        "months"
+      ]
+    },
+    "path.step.decrease": {
+      "meaning": "lower a numeric value",
+      "params": [
+        "feature",
+        "from",
+        "to",
+        "months"
+      ]
+    },
+    "path.step.increase": {
+      "meaning": "raise a numeric value",
+      "params": [
+        "feature",
+        "from",
+        "to",
+        "months"
+      ]
+    },
+    "path.step.set": {
+      "meaning": "switch a yes/no feature",
+      "params": [
+        "feature",
+        "from",
+        "to",
+        "months"
+      ]
+    },
+    "recourse.reason.margin_widened": {
+      "meaning": "the safety margin was raised to reach the warranty target",
+      "params": [
+        "start_margin",
+        "margin"
+      ]
+    },
+    "recourse.reason.no_feasible_path": {
+      "meaning": "no combination of allowed changes reaches the target",
+      "params": [
+        "risk",
+        "target",
+        "max_changes",
+        "n_actionable"
+      ]
+    },
+    "recourse.reason.no_moves_available": {
+      "meaning": "no feature has an allowed move",
+      "params": [
+        "n_actionable"
+      ]
+    },
+    "recourse.reason.search_stats": {
+      "meaning": "how many alternatives were tried and why others were dropped (unrealistic, too costly, or redundant)",
+      "params": [
+        "evaluated",
+        "implausible",
+        "over_cost_cap",
+        "dominated"
+      ]
+    },
+    "recourse.reason.target": {
+      "meaning": "risk to beat, including the safety margin",
+      "params": [
+        "risk",
+        "target",
+        "margin"
+      ]
+    },
+    "recourse.status.low_warranty": {
+      "meaning": "paths exist but none reaches the warranty target; shows the best one reached",
+      "params": [
+        "min_warranty",
+        "best_warranty",
+        "margin"
+      ]
+    }
+  },
+  "source": "credpath.recourse.keys.REGISTRY"
+}

@@ -1,0 +1,503 @@
+{
+  "_meta": {
+    "locale": "en",
+    "status": "reviewed"
+  },
+  "app": {
+    "name": "CredPath",
+    "documentTitle": "CredPath: every decision explained"
+  },
+  "common": {
+    "loading": "Loading...",
+    "retry": "Try again"
+  },
+  "shell": {
+    "skipToContent": "Skip to main content",
+    "nav": {
+      "label": "Primary navigation",
+      "home": "Home",
+      "check": "Apply",
+      "console": "Lender console",
+      "evidence": "Evidence",
+      "demo": "Demo",
+      "fairness": "Fairness",
+      "mobileLabel": "Mobile navigation"
+    },
+    "language": {
+      "label": "Language",
+      "en": "English",
+      "hi": "हिन्दी"
+    },
+    "theme": {
+      "label": "Theme",
+      "light": "Light mode",
+      "dark": "Dark mode"
+    },
+    "draftNotice": {
+      "title": "Draft translation",
+      "body": "This translation is a machine-assisted draft and has not been reviewed by a fluent speaker yet."
+    },
+    "disclaimer": "Public/synthetic data, demonstration only.",
+    "footerNote": "CredPath is a decision-support prototype, not a lending system.",
+    "menu": {
+      "label": "Open navigation menu"
+    },
+    "demoMode": "Demo mode",
+    "tryDemo": "Try the demo",
+    "disclaimerStrip": "Demo mode: public/synthetic applicants only. Nothing is saved. Not a lending decision or financial advice.",
+    "footer": {
+      "tagline": "Every decision explained. Every rejection a path forward.",
+      "methodology": "Methodology",
+      "modelCard": "Model card",
+      "privacy": "Privacy & threat model",
+      "github": "GitHub",
+      "linksLabel": "Utility links",
+      "license": "MIT License · decision-support prototype",
+      "provenance": "Bundle {{bundle}} · Model {{model}} · Calibrated {{calibrated}}"
+    }
+  },
+  "home": {
+    "eyebrow": "Clear credit decisions",
+    "title": "Every decision explained. Every rejection a path forward.",
+    "intro": "CredPath shows what mattered most in a credit decision, gives a rejected applicant a realistic path to approval, and checks how well that path still works if the model changes.",
+    "cta": {
+      "trySample": "Try a sample applicant",
+      "checkEligibility": "Check eligibility",
+      "openConsole": "Open lender console",
+      "tryDemo": "Try the demo",
+      "seeEvidence": "See the evidence"
+    },
+    "preview": {
+      "eyebrow": "Live sample output",
+      "title": "Sample applicant report",
+      "unavailable": "Could not load the sample report right now.",
+      "empty": "No sample applicant is available yet.",
+      "pathCount": "{{count}} realistic next step(s) found.",
+      "viewReport": "Open full sample report",
+      "pathTitle": "Path preview",
+      "warranty": "Recourse warranty: {{percent}}%",
+      "sampleDisclaimer": "Sample applicant only. Not a real lending decision.",
+      "stepArrow": "→"
+    },
+    "ladder": {
+      "title": "Five clear decision states",
+      "subtitle": "Every outcome uses an icon, a plain-language label, and a clear next step."
+    },
+    "steps": {
+      "title": "How it works",
+      "one": {
+        "title": "Enter details",
+        "body": "Fill in a short form or load a sample applicant to see how the check works."
+      },
+      "two": {
+        "title": "See why",
+        "body": "Read a plain-language breakdown of which numbers helped and which held the application back."
+      },
+      "three": {
+        "title": "Follow a tested path",
+        "body": "Compare realistic changes, test them with live sliders, or ask a person to review."
+      }
+    },
+    "trust": {
+      "title": "Built to be checked",
+      "explain": {
+        "title": "Explain",
+        "body": "Every factor is shown in plain words alongside a full data table."
+      },
+      "verify": {
+        "title": "Verify",
+        "body": "Next steps are tested across updated scoring models before we show a warranty."
+      },
+      "escalate": {
+        "title": "Escalate",
+        "body": "Uncertain cases are held for a person, and anyone can ask for a human review."
+      },
+      "audit": {
+        "title": "Audit",
+        "body": "Every decision is logged so reviewers can check fairness and verify records."
+      },
+      "warranty": {
+        "title": "Recourse warranty",
+        "body": "Each path is tested against updated models and shown with a confidence range, never as a guarantee."
+      },
+      "reliability": {
+        "title": "Reliability gate",
+        "body": "When the reasoning is unstable, the decision is held for a person instead of auto-rejecting."
+      },
+      "auditChain": {
+        "title": "Tamper-evident audit",
+        "body": "Every decision is logged in a hash chain that reviewers can verify end to end."
+      },
+      "fairness": {
+        "title": "Fairness audit",
+        "body": "Approval and feasible-path rates are compared across protected groups with sample sizes shown."
+      }
+    },
+    "links": {
+      "title": "Explore CredPath",
+      "checkBody": "Enter details or load a sample applicant to get a full report.",
+      "consoleBody": "Inspect decision records, human review queues, and audit checks.",
+      "evidenceBody": "Review benchmark charts, confidence ranges, and measurement notes."
+    }
+  },
+  "check": {
+    "eyebrow": "Eligibility check",
+    "title": "Check your credit decision",
+    "intro": "Enter the details below to see the decision and what could help next. Sensitive personal traits are never asked or used.",
+    "samplePrompt": "Want to see how it works first? Load a sample applicant.",
+    "useSample": "Use a sample applicant",
+    "sampleLoaded": "Sample applicant details loaded into the form.",
+    "schemaError": "We could not load the form fields right now.",
+    "submit": "See decision report",
+    "submitting": "Checking decision...",
+    "submitError": "We could not submit the form. Please try again."
+  },
+  "form": {
+    "field": {
+      "choose": "Choose an option",
+      "binaryHint": "Yes, this applies",
+      "range_hint": "Between {{min}} and {{max}}"
+    },
+    "errors": {
+      "required": "Please enter a value.",
+      "numberRequired": "Please enter a valid number.",
+      "outOfRange": "Enter a number between {{min}} and {{max}}."
+    },
+    "errorSummary": {
+      "title": "Please fix {{count}} item(s) before continuing:"
+    }
+  },
+  "report": {
+    "eyebrow": "Applicant report · {{id}}",
+    "print": "Print report",
+    "scoreSummary": "Estimated readiness: {{score}}% (approval threshold: {{threshold}}%).",
+    "error": {
+      "title": "Could not load this report",
+      "body": "The decision record may not exist or the service is temporarily unavailable.",
+      "backToCheck": "Start a new check"
+    },
+    "progress": {
+      "verifying": "Checking how reliable these next steps are...",
+      "whatIfUpdating": "Updating your estimated decision...",
+      "whatIfUpdated": "Updated estimate: {{status}}.",
+      "reviewSubmitting": "Sending your review request...",
+      "reviewSubmitted": "Your request for a human review has been recorded."
+    },
+    "reasons": {
+      "title": "What mattered most",
+      "chartTitle": "Factors behind this decision",
+      "chartSummary": "Each bar shows how strongly a factor helped or held back this decision.",
+      "tableCaption": "Factors behind this decision and their plain-language explanations",
+      "impactColumn": "Value and direction",
+      "explanationColumn": "Plain-language note",
+      "direction": {
+        "helps": "Helped",
+        "hurts": "Held back",
+        "neutral": "Neutral"
+      },
+      "dataTableToggle": "Data table view"
+    },
+    "paths": {
+      "title": "Realistic next steps",
+      "subtitle": "These changes could move this application toward approval. Each includes an honesty check on how well it holds up over time.",
+      "empty": "No reliable path to approval was found from these numbers alone. You can ask a person to review your case below.",
+      "months": "About {{count}} month(s)",
+      "effort": {
+        "low": "Lower effort",
+        "medium": "Moderate effort",
+        "high": "Higher effort"
+      },
+      "selectorLabel": "Choose a path",
+      "pathLabel": "Path {{letter}}",
+      "effortMeta": "{{effort}} · {{months}}",
+      "roadmapTitle": "Month-by-month roadmap"
+    },
+    "whatIf": {
+      "title": "Try what-if changes",
+      "subtitle": "Move a slider to test how a change affects the real decision estimate.",
+      "error": "Could not update the what-if estimate right now.",
+      "toggle": "Include this change",
+      "timeline": "{{count}} month timeline",
+      "immutableTitle": "Things that cannot be changed",
+      "decrease": "Decrease {{label}}",
+      "increase": "Increase {{label}}",
+      "numericLabel": "{{label}} value"
+    },
+    "review": {
+      "title": "Ask for a human review",
+      "defaultNote": "If something looks wrong or your situation has special context, a person can review this decision.",
+      "cta": "Ask for a human review",
+      "confirmed": "A human review has been requested for this decision.",
+      "error": "Could not send your review request. Please try again."
+    },
+    "title": "Applicant decision report",
+    "tabs": {
+      "label": "Report sections",
+      "decision": "Decision",
+      "why": "Why",
+      "paths": "Paths",
+      "warranty": "Warranty",
+      "audit": "Audit"
+    },
+    "decisionCard": {
+      "title": "Decision and reasons",
+      "summaryNote": "This is a demonstration decision on public or synthetic data. It is not a lending decision."
+    },
+    "gauge": {
+      "title": "Risk score {{risk}} against the approval bar {{bar}} (lower is safer)",
+      "aria": "Risk score {{risk}} out of 100 against an approval bar of {{bar}} out of 100. Lower is safer.",
+      "safer": "Below the bar",
+      "above": "Above the bar",
+      "legendSafer": "Safer",
+      "legendRisk": "Higher risk"
+    },
+    "warranty": {
+      "title": "Recourse warranty",
+      "headline": "Recourse warranty: {{percent}}% (95% CI: {{low}}–{{high}}%)",
+      "headlineShort": "Recourse warranty: {{percent}}%",
+      "explainer": "How often this path still works if the model is updated or inputs are slightly off. Not a guarantee.",
+      "pending": "Checking how reliable this path is...",
+      "stable": "Reliability gate: reasoning stable",
+      "verifying": "Reliability gate: held while reasoning is checked",
+      "unavailable": "Reliability gate: not available for this path",
+      "noPath": "No path was found, so there is no warranty to show. A human review is still available.",
+      "perPath": "{{steps}} step(s) over about {{months}} month(s)."
+    },
+    "audit": {
+      "title": "Audit record",
+      "body": "This decision is stored in a tamper-evident hash chain. Lenders can verify the record and replay the decision without seeing extra personal data here.",
+      "decisionId": "Decision ID",
+      "createdAt": "Created at",
+      "status": "Status",
+      "review": "Human review",
+      "noReview": "No review requested"
+    }
+  },
+  "warranty": {
+    "infoTrigger": "What is this?",
+    "popoverLabel": "Warranty explanation",
+    "rangeLabel": "Checked range: {{low}}% to {{high}}%.",
+    "high": {
+      "label": "Strong warranty ({{percent}}%)",
+      "title": "Strong warranty",
+      "description": "This step worked in {{percent}}% of our model update checks. It is likely to remain reliable."
+    },
+    "medium": {
+      "label": "Moderate warranty ({{percent}}%)",
+      "title": "Moderate warranty",
+      "description": "This step worked in {{percent}}% of model update checks. Rules can shift, so check again before acting."
+    },
+    "low": {
+      "label": "Low warranty ({{percent}}%)",
+      "title": "Low warranty",
+      "description": "This step only held up in {{percent}}% of model update checks. A human review is recommended."
+    },
+    "none": {
+      "label": "No warranty ({{percent}}%)",
+      "title": "No warranty",
+      "description": "This step did not hold up reliably ({{percent}}%) when tested against updated models."
+    }
+  },
+  "chart": {
+    "factorColumn": "Item"
+  },
+  "console": {
+    "eyebrow": "Lender console",
+    "title": "Decisions, explanations, and audit",
+    "intro": "Review recent decisions, compare SHAP and LIME attributions, check fairness metrics, and verify the audit chain.",
+    "controlsLabel": "Console filters and credentials",
+    "apiKey": {
+      "label": "Lender API key",
+      "help": "Kept in memory only for this tab; never saved to browser storage."
+    },
+    "view": {
+      "label": "Console view"
+    },
+    "filter": {
+      "label": "Filter decisions",
+      "all": "All decisions",
+      "reviewQueue": "Human review queue"
+    },
+    "decisions": {
+      "title": "Recent decisions",
+      "tableLabel": "Decisions table",
+      "colId": "Decision ID",
+      "colStatus": "Status",
+      "colScore": "Score",
+      "colAction": "Action",
+      "inspect": "Inspect",
+      "empty": "No decisions match the current filter.",
+      "error": "Could not load decisions.",
+      "searchLabel": "Search by ID",
+      "searchPlaceholder": "Filter decision ID...",
+      "statusFilterLabel": "Status",
+      "sortLabel": "Sort by",
+      "sort": {
+        "newest": "Newest first",
+        "oldest": "Oldest first",
+        "scoreHigh": "Score: high to low",
+        "scoreLow": "Score: low to high"
+      }
+    },
+    "detail": {
+      "title": "Decision detail · {{id}}",
+      "showJson": "Show raw JSON",
+      "hideJson": "Hide raw JSON",
+      "rawJsonLabel": "Raw decision JSON",
+      "modelVersion": "Model version",
+      "bundleHash": "Bundle hash",
+      "agreement": "SHAP / LIME agreement",
+      "reliability": "Reliability score",
+      "shapTitle": "SHAP attributions",
+      "limeTitle": "LIME attributions",
+      "unavailable": "Detailed lender attributions are not available for this record.",
+      "policyVersion": "Policy version"
+    },
+    "audit": {
+      "title": "Audit chain verification",
+      "subtitle": "Replay the hash chain to verify no decision records were altered.",
+      "verify": "Verify audit chain",
+      "running": "Verifying...",
+      "valid": "Audit chain valid",
+      "invalid": "Audit chain mismatch detected",
+      "checkedCount": "Checked {{count}} entries.",
+      "lastHash": "Last hash: {{hash}}",
+      "verifiedAt": "Verified at: {{timestamp}}",
+      "replay": "Replay chain check",
+      "error": "Could not verify the audit chain right now."
+    },
+    "fairness": {
+      "title": "Fairness across groups",
+      "tableLabel": "Fairness metrics by group",
+      "colGroup": "Group",
+      "colApproval": "Approval rate",
+      "colRecourse": "Recourse rate",
+      "colN": "n",
+      "parityGap": "Parity gap ({{attribute}}): {{gap}}%",
+      "error": "Could not load fairness metrics right now.",
+      "unavailable": "Fairness metrics are not available right now."
+    },
+    "tabs": {
+      "label": "Console sections",
+      "queue": "Review Queue",
+      "all": "All Decisions",
+      "fairness": "Fairness & Recourse Parity",
+      "audit": "Audit Chain & Replay",
+      "model": "Model Info"
+    },
+    "model": {
+      "title": "Model information",
+      "body": "Provenance is shown for the selected decision. Bundle hashes and model versions come from the API record, never from hardcoded values.",
+      "unavailable": "No decision record is available to inspect model provenance yet.",
+      "error": "Could not load model provenance right now."
+    }
+  },
+  "evidence": {
+    "eyebrow": "Evidence",
+    "title": "Benchmark results and methodology",
+    "intro": "Every metric below comes directly from the evaluation report, including sample sizes, confidence intervals, and full data tables.",
+    "error": "Could not load evidence metrics right now.",
+    "empty": "No evidence benchmarks are available yet.",
+    "sampleSize": "n = {{n}}",
+    "sampleSizeHeader": "Sample size",
+    "tableCaption": "Data table for {{title}}",
+    "howMeasured": "How this was measured"
+  },
+  "path": {
+    "step": {
+      "increase": "Increase {{feature}} from {{from}} to {{to}} (about {{months}} month(s)).",
+      "decrease": "Reduce {{feature}} from {{from}} to {{to}} (about {{months}} month(s)).",
+      "set": "Switch {{feature}} from {{from}} to {{to}} (about {{months}} month(s)).",
+      "change_category": "Move {{feature}} from {{from}} to {{to}} (about {{months}} month(s))."
+    },
+    "roadmap": {
+      "milestone": "By month {{months}}: {{n_steps}} step(s) can be completed."
+    }
+  },
+  "recourse": {
+    "reason": {
+      "target": "Current estimated risk is {{risk}}%; the decision needs risk at or below {{target}}%, including a {{margin}} point safety margin.",
+      "search_stats": "Checked {{evaluated}} options; dropped {{implausible}} as unrealistic and {{over_cost_cap}} as too costly.",
+      "no_feasible_path": "No combination of up to {{max_changes}} allowed changes reaches the {{target}}% target from {{risk}}% risk ({{n_actionable}} changeable items).",
+      "no_moves_available": "None of the {{n_actionable}} changeable items has an allowed move.",
+      "margin_widened": "The safety margin was widened from {{start_margin}} to {{margin}} points to reach the warranty target."
+    },
+    "status": {
+      "low_warranty": "No path reaches the {{min_warranty}}% warranty target; the best reached {{best_warranty}}% at a {{margin}} point margin.",
+      "dominated": "A stronger option already covers this result, so no separate path is shown."
+    }
+  },
+  "notFound": {
+    "title": "Page not found",
+    "body": "That page does not exist.",
+    "backHome": "Back to home"
+  },
+  "status": {
+    "approved": {
+      "label": "Approved",
+      "description": "The application is approved."
+    },
+    "approved_verified": {
+      "label": "Approved, verified reliable",
+      "description": "Approved, and the reasoning held up under verification."
+    },
+    "review": {
+      "label": "Held for human review",
+      "description": "A person will review this decision before it is final."
+    },
+    "rejected_with_path": {
+      "label": "Rejected, with a path",
+      "description": "Not approved right now, but at least one realistic step forward exists."
+    },
+    "rejected_no_path": {
+      "label": "Rejected, no reliable path",
+      "description": "Not approved right now, and no reliable step forward was found."
+    }
+  },
+  "demo": {
+    "eyebrow": "Interactive demo",
+    "title": "Try a sample applicant",
+    "intro": "Choose a public or synthetic applicant to see the full decision, the plain-language reasons, and the tested path forward.",
+    "samples": {
+      "title": "Try a sample applicant",
+      "subtitle": "Nothing is saved in demo mode.",
+      "error": "Could not load the sample applicants right now.",
+      "empty": "No sample applicants are available yet.",
+      "open": "Open report"
+    },
+    "how": {
+      "title": "What happens next",
+      "one": "Pick an applicant to see the decision and its plain-language reasons.",
+      "two": "Test realistic changes with the live sliders.",
+      "three": "Ask for a human review or print the report."
+    },
+    "own": {
+      "title": "Use your own details",
+      "body": "The apply form is built from the published schema. Protected traits are never requested or used.",
+      "cta": "Start an application"
+    }
+  },
+  "feature": {
+    "balance": {
+      "label": "Outstanding balance",
+      "help": "Current outstanding balance on the account."
+    },
+    "employment": {
+      "label": "Employment",
+      "option": {
+        "part_time": "Part-time",
+        "full_time": "Full-time"
+      }
+    },
+    "has_guarantor": {
+      "label": "Has a guarantor"
+    }
+  },
+  "error": {
+    "invalid_input": "Check this value ({{reason}})"
+  },
+  "brand": {
+    "cred": "Cred",
+    "path": "Path"
+  }
+}

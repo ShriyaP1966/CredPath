@@ -1,0 +1,80 @@
+import { lazy, Suspense } from 'react';
+import { Route, Routes } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
+import { Shell } from './components/layout/Shell';
+import { HomePage } from './pages/HomePage';
+import { NotFoundPage } from './pages/NotFoundPage';
+
+const DemoPage = lazy(() => import('./pages/DemoPage'));
+const CheckPage = lazy(() => import('./pages/CheckPage'));
+const ReportPage = lazy(() => import('./pages/ReportPage'));
+const ConsolePage = lazy(() => import('./pages/ConsolePage'));
+const EvidencePage = lazy(() => import('./pages/EvidencePage'));
+
+function RouteLoadingFallback() {
+  const { t } = useTranslation();
+  return (
+    <div className="mx-auto max-w-[var(--cp-layout-max)] py-10">
+      <p className="text-base text-ink-muted">{t('common.loading')}</p>
+    </div>
+  );
+}
+
+export function App() {
+  return (
+    <Routes>
+      <Route element={<Shell />}>
+        <Route index element={<HomePage />} />
+        <Route
+          path="/demo"
+          element={
+            <Suspense fallback={<RouteLoadingFallback />}>
+              <DemoPage />
+            </Suspense>
+          }
+        />
+        <Route
+          path="/check"
+          element={
+            <Suspense fallback={<RouteLoadingFallback />}>
+              <CheckPage />
+            </Suspense>
+          }
+        />
+        <Route
+          path="/report/:id"
+          element={
+            <Suspense fallback={<RouteLoadingFallback />}>
+              <ReportPage />
+            </Suspense>
+          }
+        />
+        <Route
+          path="/fairness"
+          element={
+            <Suspense fallback={<RouteLoadingFallback />}>
+              <ConsolePage />
+            </Suspense>
+          }
+        />
+        <Route
+          path="/console"
+          element={
+            <Suspense fallback={<RouteLoadingFallback />}>
+              <ConsolePage />
+            </Suspense>
+          }
+        />
+        <Route
+          path="/evidence"
+          element={
+            <Suspense fallback={<RouteLoadingFallback />}>
+              <EvidencePage />
+            </Suspense>
+          }
+        />
+        <Route path="*" element={<NotFoundPage />} />
+      </Route>
+    </Routes>
+  );
+}
