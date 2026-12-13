@@ -2,6 +2,8 @@ import { useQuery } from '@tanstack/react-query';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { credPathApi } from '../api/client';
+import { runCheck } from '../api/runCheck';
+import { setLiveReport } from '../state/liveReport';
 import { CREDPATH_STATUSES, type CredPathStatus } from '../domain/status';
 import { StatusBadge } from '../components/status/StatusBadge';
 import { LoadingSkeleton } from '../components/ui/LoadingSkeleton';
@@ -57,8 +59,8 @@ export function HomePage() {
       return;
     }
     if (firstSample) {
-      const created = await credPathApi.createDecision(firstSample.values);
-      navigate(`/report/${encodeURIComponent(created.id)}`);
+      setLiveReport(await runCheck(firstSample.values));
+      navigate('/report');
       return;
     }
     navigate('/demo');

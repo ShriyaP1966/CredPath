@@ -1,7 +1,9 @@
+import { useMutation } from '@tanstack/react-query';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { credPathApi } from '../api/client';
+import { runCheck } from '../api/runCheck';
 import type { SampleApplicant } from '../api/types';
+import { setLiveReport } from '../state/liveReport';
 
 const BUILT_IN_DEMO_APPLICANTS: SampleApplicant[] = [
   {
@@ -62,13 +64,20 @@ export default function DemoPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
 
-  const openSample = async (index: number) => {
+  // Same path as the Apply form: decision, then recourse if rejected, then the in-memory report.
+  const openMutation = useMutation({
+    mutationFn: (sample: SampleApplicant) => runCheck(sample.values),
+    onSuccess: (report) => {
+      setLiveReport(report);
+      navigate('/report');
+    },
+  });
+
+  const openSample = (index: number) => {
     const sample = BUILT_IN_DEMO_APPLICANTS[index];
-    if (!sample) {
-      return;
+    if (sample) {
+      openMutation.mutate(sample);
     }
-    const created = await credPathApi.createDecision(sample.values);
-    navigate(`/report/${encodeURIComponent(created.id)}`);
   };
 
   return (
@@ -99,13 +108,23 @@ export default function DemoPage() {
           <p className="text-sm text-ink-muted">{t('demo.samples.subtitle')}</p>
         </div>
 
+        {openMutation.isError ? (
+          <p
+            role="alert"
+            className="mt-4 rounded-md border border-status-rejected-no-path-border bg-status-rejected-no-path-bg p-3 text-sm font-medium text-status-rejected-no-path-fg"
+          >
+            {t('demo.samples.openError')}
+          </p>
+        ) : null}
+
         <ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {BUILT_IN_DEMO_APPLICANTS.map((sample, index) => (
             <li key={sample.id}>
               <button
                 type="button"
+                disabled={openMutation.isPending}
                 onClick={() => {
-                  void openSample(index);
+                  openSample(index);
                 }}
                 className="flex min-h-11 w-full flex-col items-start gap-2 rounded-control border border-line bg-canvas p-4 text-left transition-colors hover:border-brand hover:bg-mint-soft"
               >
@@ -114,7 +133,9 @@ export default function DemoPage() {
                 </span>
                 <span className="text-sm text-ink-muted">{t(sample.summary_key)}</span>
                 <span className="text-sm font-semibold text-brand">
-                  {t('demo.samples.open')}
+                  {openMutation.isPending && openMutation.variables?.id === sample.id
+                    ? t('demo.samples.opening')
+                    : t('demo.samples.open')}
                 </span>
               </button>
             </li>

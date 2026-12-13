@@ -1,109 +1,122 @@
 import { screen } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { credPathApi } from '../api/client';
-import type { DecisionReport, SchemaResponse } from '../api/types';
+import type { ApiProvenance } from '../api/types';
+import { clearLiveReport, setLiveReport, type LiveReport } from '../state/liveReport';
+import { MINI_SCHEMA } from '../test/liveFixtures';
 import { renderApp } from '../test/render';
 
-const EMPTY_SCHEMA: SchemaResponse = {
-  dataset_id: 'test',
-  version: '1.0.0',
-  features: [],
+const PROVENANCE: ApiProvenance = {
+  model_version: 'v0',
+  bundle_hash: 'a'.repeat(64),
+  config_hash: 'b'.repeat(64),
+  created_at: '2026-12-12T10:00:00Z',
 };
 
-describe('ReportPage reliability gate and low_warranty notices', () => {
+function report(overrides: Partial<LiveReport> = {}): LiveReport {
+  return {
+    inputs: { PAY_0: 1 },
+    response: {
+      decision: {
+        decision: 'rejected',
+        risk: 0.35,
+        approval_threshold: 0.3,
+        input_hash: 'c'.repeat(64),
+        provenance: PROVENANCE,
+        review_reason_keys: [],
+      },
+      explanation: null,
+      recourse: null,
+    },
+    recourse: null,
+    recourseFailed: false,
+    ...overrides,
+  };
+}
+
+describe('report page reliability notes and low-warranty notice', () => {
+  beforeEach(() => {
+    vi.spyOn(credPathApi, 'getSchema').mockResolvedValue(MINI_SCHEMA);
+  });
+
   afterEach(() => {
+    clearLiveReport();
     vi.restoreAllMocks();
   });
 
-  it('visibly renders reliability_note_key on the decision tab when status is review', async () => {
-    const report: DecisionReport = {
-      id: 'dec-review-1',
-      created_at: '2026-12-12T10:00:00Z',
-      status: 'review',
-      score: 0.49,
-      threshold: 0.5,
-      summary_key: 'status.review.description',
-      reliability_note_key: 'report.warranty.verifying',
-      review_requested: false,
-      inputs: { balance: 10000 },
-      reasons: [],
-      recourse_paths: [],
-    };
-
-    vi.spyOn(credPathApi, 'getDecision').mockResolvedValue(report);
-    vi.spyOn(credPathApi, 'getSchema').mockResolvedValue(EMPTY_SCHEMA);
-
-    renderApp(['/report/dec-review-1']);
-
-    const note = await screen.findByRole('note');
-    expect(note).toHaveTextContent('Reliability gate: held while reasoning is checked');
-  });
-
-  it('visibly renders reliability_note_key on the decision tab when review_requested is true', async () => {
-    const report: DecisionReport = {
-      id: 'dec-review-2',
-      created_at: '2026-12-12T10:00:00Z',
-      status: 'rejected_with_path',
-      score: 0.42,
-      threshold: 0.5,
-      summary_key: 'status.rejected_with_path.description',
-      reliability_note_key: 'report.review.confirmed',
-      review_requested: true,
-      inputs: { balance: 10000 },
-      reasons: [],
-      recourse_paths: [],
-    };
-
-    vi.spyOn(credPathApi, 'getDecision').mockResolvedValue(report);
-    vi.spyOn(credPathApi, 'getSchema').mockResolvedValue(EMPTY_SCHEMA);
-
-    renderApp(['/report/dec-review-2']);
-
-    const note = await screen.findByRole('note');
-    expect(note).toHaveTextContent('A human review has been requested for this decision.');
-  });
-
-  it('prominently renders recourse.status.low_warranty when recourse_status is low_warranty', async () => {
-    const report: DecisionReport = {
-      id: 'dec-low-warranty-1',
-      created_at: '2026-12-12T10:00:00Z',
-      status: 'rejected_with_path',
-      score: 0.35,
-      threshold: 0.5,
-      summary_key: 'status.rejected_with_path.description',
-      review_requested: false,
-      inputs: { balance: 12000 },
-      reasons: [],
-      recourse_status: 'low_warranty',
-      recourse_reason_keys: [
-        {
-          key: 'recourse.status.low_warranty',
-          params: { min_warranty: 80, best_warranty: 58, margin: 10 },
+  it('shows the review reason from the API as a note when the decision is held for review', async () => {
+    const base = report();
+    setLiveReport(
+      report({
+        response: {
+          ...base.response,
+          decision: {
+            ...base.response.decision,
+            review_reason_keys: [{ key: 'explanation.reason.low_seed_stability' }],
+          },
         },
-      ],
-      recourse_paths: [
-        {
-          id: 'path-low',
-          title_key: 'report.paths.pathLabel',
-          steps: [],
-          estimated_months: 6,
-          effort_level: 'high',
-          warranty_level: 'low',
-          warranty_score: 0.58,
-          warranty_ci: [0.49, 0.67],
-          verification_status: 'verified',
-        },
-      ],
-    };
-
-    vi.spyOn(credPathApi, 'getDecision').mockResolvedValue(report);
-    vi.spyOn(credPathApi, 'getSchema').mockResolvedValue(EMPTY_SCHEMA);
-
-    renderApp(['/report/dec-low-warranty-1']);
-
-    const statusBanner = await screen.findByText(
-      /No path reaches the 80% warranty target; the best reached 58% at a 10 point margin\./,
+      }),
     );
-    expect(statusBanner).toHaveAttribute('role', 'status');
+
+    renderApp(['/report']);
+
+    const note = await screen.findByText('Explanation varied across random seeds');
+    expect(note).toHaveAttribute('role', 'note');
+    expect(screen.getByText('Held for human review')).toBeInTheDocument();
+  });
+
+  it('shows the low-warranty notice with percentages, not raw fractions', async () => {
+    setLiveReport(
+      report({
+        recourse: {
+          status: 'low_warranty',
+          provenance: PROVENANCE,
+          reason_keys: [
+            {
+              key: 'recourse.status.low_warranty',
+              params: { min_warranty: 0.8, best_warranty: 0.65, margin: 0.1 },
+            },
+          ],
+          paths: [
+            {
+              steps: [
+                {
+                  feature: 'PAY_0',
+                  from: 1,
+                  to: 0,
+                  lead_time_months: 3,
+                  cost: 0.24,
+                  message: {
+                    key: 'path.step.decrease',
+                    params: { feature: 'PAY_0', from: 1, to: 0, months: 3 },
+                  },
+                },
+              ],
+              cost: 0.24,
+              lead_time_months: 3,
+              predicted_risk: 0.19,
+              warranty: {
+                value: 0.65,
+                ci_low: 0.43,
+                ci_high: 0.82,
+                model_shift_validity: 0.65,
+                noise_validity: 1,
+                n_models: 20,
+                n_noise: 200,
+              },
+              roadmap: [],
+            },
+          ],
+        },
+      }),
+    );
+
+    renderApp(['/report']);
+
+    const banner = await screen.findByText(
+      /No path reaches the 80% warranty target; the best reached 65% at a 10 point margin\./,
+    );
+    expect(banner).toHaveAttribute('role', 'status');
+    expect(screen.queryByText(/0\.8%/)).not.toBeInTheDocument();
   });
 });
