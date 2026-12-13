@@ -1,0 +1,398 @@
+{
+  "model_version": "v0",
+  "bundle_hash": "f20ecb475b130009d1ee15205f8d4fc7e5e014135f1e76a8e0adaddd703355bc",
+  "config_hash": "64c1a0c197a564d5206d9967c583cc4cd0c7008c8229b3a6e2ac726e8fdaee2b",
+  "recorded_at": "2026-12-13T06:13:20+00:00",
+  "note": "Real recorded output. Each request is a real row from the public UCI Taiwan credit-card default dataset, taken from the bundle's background sample (not a test split). Responses are exactly what the API returned in-process (create_app with the verified bundle, no network). POST /v1/decisions was called before POST /v1/recourse on a fresh app, so no recourse is attached to the decision. These are smoke-test cases, not an evaluation.",
+  "cases": [
+    {
+      "id": "row15-feasible",
+      "background_row": 15,
+      "recourse_status": "feasible",
+      "request": {
+        "LIMIT_BAL": 80000.0,
+        "PAY_0": 2.0,
+        "PAY_2": 0.0,
+        "PAY_3": 0.0,
+        "PAY_4": 0.0,
+        "PAY_5": 0.0,
+        "PAY_6": 0.0,
+        "BILL_AMT1": 69614.0,
+        "BILL_AMT2": 68836.0,
+        "BILL_AMT3": 69714.0,
+        "BILL_AMT4": 57318.0,
+        "BILL_AMT5": 46921.0,
+        "BILL_AMT6": 41072.0,
+        "PAY_AMT1": 3238.0,
+        "PAY_AMT2": 3103.0,
+        "PAY_AMT3": 3000.0,
+        "PAY_AMT4": 1800.0,
+        "PAY_AMT5": 1500.0,
+        "PAY_AMT6": 1700.0
+      },
+      "decisions_response": {
+        "status_code": 200,
+        "body": {
+          "decision": {
+            "decision": "rejected",
+            "risk": 0.71,
+            "approval_threshold": 0.3,
+            "input_hash": "8b7affd05f766133a3d6464b4ec2a2c47ec3362168d67af5e1602cb41362f4f0",
+            "provenance": {
+              "model_version": "v0",
+              "bundle_hash": "f20ecb475b130009d1ee15205f8d4fc7e5e014135f1e76a8e0adaddd703355bc",
+              "config_hash": "64c1a0c197a564d5206d9967c583cc4cd0c7008c8229b3a6e2ac726e8fdaee2b",
+              "created_at": "2026-12-11T13:45:07Z"
+            },
+            "review_reason_keys": []
+          },
+          "explanation": null,
+          "recourse": null
+        }
+      },
+      "recourse_response": {
+        "status_code": 200,
+        "body": {
+          "status": "feasible",
+          "paths": [
+            {
+              "steps": [
+                {
+                  "feature": "PAY_0",
+                  "from": 2.0,
+                  "to": 1.0,
+                  "lead_time_months": 3,
+                  "cost": 0.24,
+                  "message": {
+                    "key": "path.step.decrease",
+                    "params": {
+                      "feature": "PAY_0",
+                      "from": 2.0,
+                      "to": 1.0,
+                      "months": 3
+                    }
+                  }
+                }
+              ],
+              "cost": 0.24,
+              "lead_time_months": 3,
+              "predicted_risk": 0.19,
+              "warranty": {
+                "value": 0.9,
+                "ci_low": 0.7,
+                "ci_high": 0.97,
+                "model_shift_validity": 0.9,
+                "noise_validity": 1.0,
+                "n_models": 20,
+                "n_noise": 200
+              },
+              "roadmap": [
+                {
+                  "months": 3,
+                  "step_indices": [
+                    0
+                  ],
+                  "message": {
+                    "key": "path.roadmap.milestone",
+                    "params": {
+                      "months": 3,
+                      "n_steps": 1
+                    }
+                  }
+                }
+              ]
+            }
+          ],
+          "reason_keys": [
+            {
+              "key": "recourse.reason.target",
+              "params": {
+                "risk": 0.71,
+                "target": 0.28,
+                "margin": 0.02
+              }
+            },
+            {
+              "key": "recourse.reason.search_stats",
+              "params": {
+                "evaluated": 404,
+                "implausible": 0,
+                "over_cost_cap": 0,
+                "dominated": 3
+              }
+            }
+          ],
+          "margin_used": 0.02,
+          "provenance": {
+            "model_version": "v0",
+            "bundle_hash": "f20ecb475b130009d1ee15205f8d4fc7e5e014135f1e76a8e0adaddd703355bc",
+            "config_hash": "64c1a0c197a564d5206d9967c583cc4cd0c7008c8229b3a6e2ac726e8fdaee2b",
+            "created_at": "2026-12-11T13:45:07Z"
+          }
+        }
+      }
+    },
+    {
+      "id": "row29-low_warranty",
+      "background_row": 29,
+      "recourse_status": "low_warranty",
+      "request": {
+        "LIMIT_BAL": 130000.0,
+        "PAY_0": 1.0,
+        "PAY_2": 2.0,
+        "PAY_3": 0.0,
+        "PAY_4": 0.0,
+        "PAY_5": 0.0,
+        "PAY_6": 0.0,
+        "BILL_AMT1": 136963.0,
+        "BILL_AMT2": 133293.0,
+        "BILL_AMT3": 133207.0,
+        "BILL_AMT4": 131578.0,
+        "BILL_AMT5": 101612.0,
+        "BILL_AMT6": 101650.0,
+        "PAY_AMT1": 0.0,
+        "PAY_AMT2": 6867.0,
+        "PAY_AMT3": 5660.0,
+        "PAY_AMT4": 3800.0,
+        "PAY_AMT5": 3677.0,
+        "PAY_AMT6": 3620.0
+      },
+      "decisions_response": {
+        "status_code": 200,
+        "body": {
+          "decision": {
+            "decision": "rejected",
+            "risk": 0.31,
+            "approval_threshold": 0.3,
+            "input_hash": "ea346f76ed37089ebe97767cf18aebd6b306760c1610d033bac5941c79d63e1d",
+            "provenance": {
+              "model_version": "v0",
+              "bundle_hash": "f20ecb475b130009d1ee15205f8d4fc7e5e014135f1e76a8e0adaddd703355bc",
+              "config_hash": "64c1a0c197a564d5206d9967c583cc4cd0c7008c8229b3a6e2ac726e8fdaee2b",
+              "created_at": "2026-12-11T13:45:07Z"
+            },
+            "review_reason_keys": []
+          },
+          "explanation": null,
+          "recourse": null
+        }
+      },
+      "recourse_response": {
+        "status_code": 200,
+        "body": {
+          "status": "low_warranty",
+          "paths": [
+            {
+              "steps": [
+                {
+                  "feature": "PAY_0",
+                  "from": 1.0,
+                  "to": 0.0,
+                  "lead_time_months": 3,
+                  "cost": 0.24,
+                  "message": {
+                    "key": "path.step.decrease",
+                    "params": {
+                      "feature": "PAY_0",
+                      "from": 1.0,
+                      "to": 0.0,
+                      "months": 3
+                    }
+                  }
+                }
+              ],
+              "cost": 0.24,
+              "lead_time_months": 3,
+              "predicted_risk": 0.19,
+              "warranty": {
+                "value": 0.65,
+                "ci_low": 0.43,
+                "ci_high": 0.82,
+                "model_shift_validity": 0.65,
+                "noise_validity": 1.0,
+                "n_models": 20,
+                "n_noise": 200
+              },
+              "roadmap": [
+                {
+                  "months": 3,
+                  "step_indices": [
+                    0
+                  ],
+                  "message": {
+                    "key": "path.roadmap.milestone",
+                    "params": {
+                      "months": 3,
+                      "n_steps": 1
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "steps": [
+                {
+                  "feature": "PAY_AMT1",
+                  "from": 0.0,
+                  "to": 10000.0,
+                  "lead_time_months": 0,
+                  "cost": 0.1,
+                  "message": {
+                    "key": "path.step.increase",
+                    "params": {
+                      "feature": "PAY_AMT1",
+                      "from": 0.0,
+                      "to": 10000.0,
+                      "months": 0
+                    }
+                  }
+                }
+              ],
+              "cost": 0.1,
+              "lead_time_months": 0,
+              "predicted_risk": 0.19,
+              "warranty": {
+                "value": 0.6,
+                "ci_low": 0.39,
+                "ci_high": 0.78,
+                "model_shift_validity": 0.6,
+                "noise_validity": 1.0,
+                "n_models": 20,
+                "n_noise": 200
+              },
+              "roadmap": [
+                {
+                  "months": 0,
+                  "step_indices": [
+                    0
+                  ],
+                  "message": {
+                    "key": "path.roadmap.milestone",
+                    "params": {
+                      "months": 0,
+                      "n_steps": 1
+                    }
+                  }
+                }
+              ]
+            }
+          ],
+          "reason_keys": [
+            {
+              "key": "recourse.status.low_warranty",
+              "params": {
+                "min_warranty": 0.8,
+                "best_warranty": 0.65,
+                "margin": 0.1
+              }
+            },
+            {
+              "key": "recourse.reason.target",
+              "params": {
+                "risk": 0.31,
+                "target": 0.2,
+                "margin": 0.1
+              }
+            },
+            {
+              "key": "recourse.reason.search_stats",
+              "params": {
+                "evaluated": 283,
+                "implausible": 51,
+                "over_cost_cap": 0,
+                "dominated": 4
+              }
+            }
+          ],
+          "margin_used": 0.1,
+          "provenance": {
+            "model_version": "v0",
+            "bundle_hash": "f20ecb475b130009d1ee15205f8d4fc7e5e014135f1e76a8e0adaddd703355bc",
+            "config_hash": "64c1a0c197a564d5206d9967c583cc4cd0c7008c8229b3a6e2ac726e8fdaee2b",
+            "created_at": "2026-12-11T13:45:07Z"
+          }
+        }
+      }
+    },
+    {
+      "id": "row1-no_feasible_path",
+      "background_row": 1,
+      "recourse_status": "no_feasible_path",
+      "request": {
+        "LIMIT_BAL": 20000.0,
+        "PAY_0": 3.0,
+        "PAY_2": 2.0,
+        "PAY_3": 2.0,
+        "PAY_4": 2.0,
+        "PAY_5": 2.0,
+        "PAY_6": 2.0,
+        "BILL_AMT1": 17500.0,
+        "BILL_AMT2": 16926.0,
+        "BILL_AMT3": 19260.0,
+        "BILL_AMT4": 18653.0,
+        "BILL_AMT5": 20041.0,
+        "BILL_AMT6": 19582.0,
+        "PAY_AMT1": 0.0,
+        "PAY_AMT2": 2921.0,
+        "PAY_AMT3": 0.0,
+        "PAY_AMT4": 1702.0,
+        "PAY_AMT5": 0.0,
+        "PAY_AMT6": 1594.0
+      },
+      "decisions_response": {
+        "status_code": 200,
+        "body": {
+          "decision": {
+            "decision": "rejected",
+            "risk": 0.74,
+            "approval_threshold": 0.3,
+            "input_hash": "76678dd3c16443e56a5e1665ace477f464f91e7bb18c70ef8e2cf31abb1e2f82",
+            "provenance": {
+              "model_version": "v0",
+              "bundle_hash": "f20ecb475b130009d1ee15205f8d4fc7e5e014135f1e76a8e0adaddd703355bc",
+              "config_hash": "64c1a0c197a564d5206d9967c583cc4cd0c7008c8229b3a6e2ac726e8fdaee2b",
+              "created_at": "2026-12-11T13:45:07Z"
+            },
+            "review_reason_keys": []
+          },
+          "explanation": null,
+          "recourse": null
+        }
+      },
+      "recourse_response": {
+        "status_code": 200,
+        "body": {
+          "status": "no_feasible_path",
+          "paths": [],
+          "reason_keys": [
+            {
+              "key": "recourse.reason.no_feasible_path",
+              "params": {
+                "risk": 0.74,
+                "target": 0.28,
+                "max_changes": 3,
+                "n_actionable": 3
+              }
+            },
+            {
+              "key": "recourse.reason.search_stats",
+              "params": {
+                "evaluated": 208,
+                "implausible": 49,
+                "over_cost_cap": 0,
+                "dominated": 0
+              }
+            }
+          ],
+          "margin_used": 0.02,
+          "provenance": {
+            "model_version": "v0",
+            "bundle_hash": "f20ecb475b130009d1ee15205f8d4fc7e5e014135f1e76a8e0adaddd703355bc",
+            "config_hash": "64c1a0c197a564d5206d9967c583cc4cd0c7008c8229b3a6e2ac726e8fdaee2b",
+            "created_at": "2026-12-11T13:45:07Z"
+          }
+        }
+      }
+    }
+  ]
+}
