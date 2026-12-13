@@ -127,6 +127,100 @@ export interface AuditVerifyResponse {
   verified_at: string;
 }
 
+/*
+ * What the deployed API really returns for POST /v1/decisions and POST /v1/recourse
+ * (contracts/openapi.json, docs/recorded-demo.json). Nothing here is added by the web app.
+ * The DecisionReport family above is a different, older shape that only a server with stored
+ * decisions could produce; the report page no longer uses it.
+ */
+export type ApiScalar = boolean | number | string;
+
+export interface ApiKeyedMessage {
+  key: string;
+  params?: Record<string, ApiScalar>;
+}
+
+export interface ApiProvenance {
+  model_version: string;
+  bundle_hash: string;
+  config_hash: string;
+  created_at: string;
+}
+
+export interface ApiDecision {
+  decision: 'approved' | 'rejected';
+  /** Calibrated probability of the adverse outcome, 0 to 1; lower is safer. */
+  risk: number;
+  approval_threshold: number;
+  input_hash: string;
+  provenance: ApiProvenance;
+  review_reason_keys?: ApiKeyedMessage[];
+}
+
+export interface ApiAttribution {
+  feature: string;
+  value: number;
+}
+
+export interface ApiExplanation {
+  attributions: ApiAttribution[];
+  lime_weights?: ApiAttribution[];
+  base_value?: number | null;
+  agreement?: number | null;
+  reliability?: { score: number; stable: boolean } | null;
+  reason_keys?: ApiKeyedMessage[];
+}
+
+export interface ApiWarranty {
+  value: number;
+  ci_low: number;
+  ci_high: number;
+  model_shift_validity: number;
+  noise_validity: number;
+  n_models: number;
+  n_noise: number;
+}
+
+export interface ApiRecourseStep {
+  feature: string;
+  from: ApiScalar;
+  to: ApiScalar;
+  lead_time_months: number;
+  cost: number;
+  message?: ApiKeyedMessage | null;
+}
+
+export interface ApiRoadmapMilestone {
+  months: number;
+  step_indices: number[];
+  message?: ApiKeyedMessage | null;
+}
+
+export interface ApiRecoursePath {
+  steps: ApiRecourseStep[];
+  cost: number;
+  lead_time_months: number;
+  predicted_risk: number;
+  warranty?: ApiWarranty | null;
+  roadmap?: ApiRoadmapMilestone[];
+}
+
+export type ApiRecourseStatus = 'feasible' | 'low_warranty' | 'no_feasible_path';
+
+export interface ApiRecourseResult {
+  status: ApiRecourseStatus;
+  paths?: ApiRecoursePath[];
+  reason_keys?: ApiKeyedMessage[];
+  margin_used?: number | null;
+  provenance: ApiProvenance;
+}
+
+export interface DecisionResponse {
+  decision: ApiDecision;
+  explanation?: ApiExplanation | null;
+  recourse?: ApiRecourseResult | null;
+}
+
 export interface EvidenceSeriesPoint {
   label_key: string;
   value: number;

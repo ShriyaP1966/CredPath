@@ -3,7 +3,9 @@ import { useRef, useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { credPathApi } from '../api/client';
+import { runCheck } from '../api/runCheck';
 import { LoadingSkeleton } from '../components/ui/LoadingSkeleton';
+import { setLiveReport } from '../state/liveReport';
 import type { FieldValue, SchemaFeature } from '../api/types';
 import {
   isInputFeature,
@@ -106,9 +108,12 @@ export default function CheckPage() {
   });
 
   const submitMutation = useMutation({
-    mutationFn: (inputs: Record<string, FieldValue>) => credPathApi.createDecision(inputs),
+    // The API keeps no decision record, so the report is built here from POST /v1/decisions and
+    // (when rejected) POST /v1/recourse, then handed to the report page in memory.
+    mutationFn: (inputs: Record<string, FieldValue>) => runCheck(inputs),
     onSuccess: (report) => {
-      navigate(`/report/${encodeURIComponent(report.id)}`);
+      setLiveReport(report);
+      navigate('/report');
     },
     onError: () => {
       setSubmitStatusMessage(t('check.submitError'));

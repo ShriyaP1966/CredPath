@@ -1,7 +1,9 @@
 import { apiUrl } from '../config/env';
 import type {
+  ApiRecourseResult,
   AuditVerifyResponse,
   DecisionListItem,
+  DecisionResponse,
   DecisionReport,
   EvidenceResponse,
   FairnessResponse,
@@ -51,26 +53,22 @@ export const credPathApi = {
 
   getSamples: () => requestJson<SampleApplicant[]>('/v1/samples'),
 
-  createDecision: (inputs: Record<string, FieldValue>) =>
-    requestJson<DecisionReport>('/v1/decisions', {
+  /** POST /v1/decisions: the flat applicant body in, `{decision, explanation, recourse}` out. */
+  postDecision: (inputs: Record<string, FieldValue>) =>
+    requestJson<DecisionResponse>('/v1/decisions', {
+      method: 'POST',
+      body: JSON.stringify(inputs),
+    }),
+
+  /** POST /v1/recourse: paths to approval with warranty. Answers 409 for an approved applicant. */
+  postRecourse: (inputs: Record<string, FieldValue>) =>
+    requestJson<ApiRecourseResult>('/v1/recourse', {
       method: 'POST',
       body: JSON.stringify(inputs),
     }),
 
   getDecision: (id: string, apiKey?: string) =>
     requestJson<DecisionReport>(`/v1/decisions/${encodeURIComponent(id)}`, { apiKey }),
-
-  whatIfDecision: (id: string, overrides: Record<string, FieldValue>) =>
-    requestJson<DecisionReport>(`/v1/decisions/${encodeURIComponent(id)}/what-if`, {
-      method: 'POST',
-      body: JSON.stringify({ overrides }),
-    }),
-
-  requestReview: (id: string, note?: string) =>
-    requestJson<DecisionReport>(`/v1/decisions/${encodeURIComponent(id)}/review`, {
-      method: 'POST',
-      body: JSON.stringify({ note: note ?? '' }),
-    }),
 
   listDecisions: (apiKey?: string) => requestJson<DecisionListItem[]>('/v1/decisions', { apiKey }),
 

@@ -1,7 +1,7 @@
 import { screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { credPathApi } from '../api/client';
-import type { DecisionReport, SampleApplicant, SchemaResponse } from '../api/types';
+import type { DecisionReport, SampleApplicant } from '../api/types';
 import { renderApp } from '../test/render';
 
 function makeReport(withCi: boolean): DecisionReport {
@@ -50,13 +50,7 @@ const SAMPLE_LIST: SampleApplicant[] = [
   },
 ];
 
-const EMPTY_SCHEMA: SchemaResponse = {
-  dataset_id: 'test',
-  version: '1.0.0',
-  features: [],
-};
-
-describe('Recourse Warranty CI rendering on HomePage and ReportPage', () => {
+describe('Recourse Warranty CI rendering on HomePage', () => {
   afterEach(() => {
     vi.restoreAllMocks();
   });
@@ -77,31 +71,6 @@ describe('Recourse Warranty CI rendering on HomePage and ReportPage', () => {
     renderApp(['/']);
 
     expect(await screen.findByText(/Recourse warranty: pending interval/i)).toBeInTheDocument();
-    expect(screen.queryByText(/82%/)).not.toBeInTheDocument();
-  });
-
-  it('ReportPage renders CI and assumed-noise-model framing when warranty_ci is present', async () => {
-    vi.spyOn(credPathApi, 'getDecision').mockResolvedValue(makeReport(true));
-    vi.spyOn(credPathApi, 'getSchema').mockResolvedValue(EMPTY_SCHEMA);
-
-    renderApp(['/report/dec-warranty-1']);
-
-    expect(await screen.findByText(/Recourse warranty: 82% \(95% CI: 74–89%\)/)).toBeInTheDocument();
-    expect(screen.getByText(/Strong warranty \(82%, 95% CI: 74–89%\)/)).toBeInTheDocument();
-    expect(
-      screen.getByText(/Estimated robustness under an assumed noise model/i),
-    ).toBeInTheDocument();
-    expect(screen.getByText(/Real measurement error may differ/i)).toBeInTheDocument();
-  });
-
-  it('ReportPage renders pending interval instead of a bare % when warranty_ci is missing', async () => {
-    vi.spyOn(credPathApi, 'getDecision').mockResolvedValue(makeReport(false));
-    vi.spyOn(credPathApi, 'getSchema').mockResolvedValue(EMPTY_SCHEMA);
-
-    renderApp(['/report/dec-warranty-1']);
-
-    expect(await screen.findByText(/Recourse warranty: pending interval/i)).toBeInTheDocument();
-    expect(screen.getByText(/Strong warranty \(pending interval\)/i)).toBeInTheDocument();
     expect(screen.queryByText(/82%/)).not.toBeInTheDocument();
   });
 });

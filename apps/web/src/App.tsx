@@ -44,6 +44,17 @@ export function App() {
             </Suspense>
           }
         />
+        {/* The API keeps no decision records, so a report has no server id. The report is held in
+            memory by the last check; /report/:id is an old link shape and shows the same
+            "start a new check" message when nothing is held. */}
+        <Route
+          path="/report"
+          element={
+            <Suspense fallback={<RouteLoadingFallback />}>
+              <ReportPage />
+            </Suspense>
+          }
+        />
         <Route
           path="/report/:id"
           element={

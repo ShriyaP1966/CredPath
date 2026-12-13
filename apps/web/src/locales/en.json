@@ -204,7 +204,9 @@
         "hurts": "Held back",
         "neutral": "Neutral"
       },
-      "dataTableToggle": "Data table view"
+      "dataTableToggle": "Data table view",
+      "unavailable": "Detailed reasons for this decision are not available from the service yet, so no factor chart is shown.",
+      "directionColumn": "Effect on risk"
     },
     "paths": {
       "title": "Realistic next steps",
@@ -219,7 +221,13 @@
       "selectorLabel": "Choose a path",
       "pathLabel": "Path {{letter}}",
       "effortMeta": "{{effort}} · {{months}}",
-      "roadmapTitle": "Month-by-month roadmap"
+      "roadmapTitle": "Month-by-month roadmap",
+      "approved": "This application is approved, so there are no next steps to show.",
+      "recourseFailed": "We could not work out next steps right now. The decision above was still computed; only the next steps are missing. Please try again.",
+      "cost": "Effort score {{cost}} (relative, lower is easier)",
+      "predictedRisk": "Estimated risk after these changes: {{risk}}%",
+      "stepFallback": "Change {{feature}} from {{from}} to {{to}}.",
+      "whyTitle": "How these paths were found"
     },
     "whatIf": {
       "title": "Try what-if changes",
@@ -250,7 +258,8 @@
     },
     "decisionCard": {
       "title": "Decision and reasons",
-      "summaryNote": "This is a demonstration decision on public or synthetic data. It is not a lending decision."
+      "summaryNote": "This is a demonstration decision on public or synthetic data. It is not a lending decision.",
+      "rejectedUnknown": "Not approved right now"
     },
     "gauge": {
       "title": "Risk score {{risk}} against the approval bar {{bar}} (lower is safer)",
@@ -271,7 +280,8 @@
       "unavailable": "Reliability gate: not available for this path",
       "lowTargetFallback": "No path reaches the minimum warranty target; showing the strongest available option below.",
       "noPath": "No path was found, so there is no warranty to show. A human review is still available.",
-      "perPath": "{{steps}} step(s) over about {{months}} month(s)."
+      "perPath": "{{steps}} step(s) over about {{months}} month(s).",
+      "details": "Checked against {{models}} retrained models and {{copies}} noisy copies of the inputs. Robustness to a model update: {{shift}}%. Robustness to input noise: {{noise}}%."
     },
     "audit": {
       "title": "Audit record",
@@ -280,7 +290,23 @@
       "createdAt": "Created at",
       "status": "Status",
       "review": "Human review",
-      "noReview": "No review requested"
+      "noReview": "No review requested",
+      "bodyLive": "Identifiers from the service response. A lender can use them to match this report to the model and settings that produced it.",
+      "inputHash": "Input hash",
+      "modelVersion": "Model version",
+      "bundleHash": "Bundle hash",
+      "configHash": "Config hash",
+      "provenanceTime": "Provenance timestamp"
+    },
+    "eyebrowLive": "Applicant report · bundle {{bundle}}",
+    "empty": {
+      "title": "There is no report to show",
+      "body": "A report is kept only in memory while you use the app. It is never saved, so reloading the page or opening this address directly clears it. Run a new check to see a report."
+    },
+    "unavailable": {
+      "title": "Not available in this version",
+      "whatIf": "What-if sliders need a saved decision on a server, and this service does not keep one.",
+      "review": "Asking for a human review needs a saved decision, which this service does not keep."
     }
   },
   "warranty": {
@@ -583,7 +609,9 @@
       "exampleTwo": {
         "label": "Low utilization applicant",
         "summary": "Made-up example with lower balance and steady payments"
-      }
+      },
+      "openError": "We could not open this report right now. Please try again.",
+      "opening": "Opening..."
     },
     "how": {
       "title": "What happens next",
