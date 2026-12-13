@@ -18,6 +18,40 @@ interface FormValidationError {
   error: FieldErrorMessage;
 }
 
+const EXCLUDED_SUBMIT_FIELDS = new Set(['SEX', 'EDUCATION', 'MARRIAGE', 'AGE', 'ID']);
+
+const BUILT_IN_EXAMPLE_APPLICANT: Record<string, FieldValue> = {
+  LIMIT_BAL: 50000,
+  PAY_0: 2,
+  PAY_2: 0,
+  PAY_3: 0,
+  PAY_4: 0,
+  PAY_5: 0,
+  PAY_6: 0,
+  BILL_AMT1: 45000,
+  BILL_AMT2: 42000,
+  BILL_AMT3: 39000,
+  BILL_AMT4: 35000,
+  BILL_AMT5: 30000,
+  BILL_AMT6: 25000,
+  PAY_AMT1: 1500,
+  PAY_AMT2: 2000,
+  PAY_AMT3: 2000,
+  PAY_AMT4: 2000,
+  PAY_AMT5: 2000,
+  PAY_AMT6: 2000,
+};
+
+function sanitizeInputs(raw: Record<string, FieldValue>): Record<string, FieldValue> {
+  const clean: Record<string, FieldValue> = {};
+  for (const [key, val] of Object.entries(raw)) {
+    if (!EXCLUDED_SUBMIT_FIELDS.has(key)) {
+      clean[key] = val;
+    }
+  }
+  return clean;
+}
+
 function validateFeature(
   feature: SchemaFeature,
   value: FieldValue | undefined,
@@ -60,7 +94,15 @@ export default function CheckPage() {
 
   const samplesQuery = useQuery({
     queryKey: ['samples'],
-    queryFn: credPathApi.getSamples,
+    queryFn: async () => {
+      try {
+        return await credPathApi.getSamples();
+      } catch {
+        // /v1/samples may not be enabled on the backend; fall back quietly to the built-in example.
+        return [];
+      }
+    },
+    retry: false,
   });
 
   const submitMutation = useMutation({
@@ -82,10 +124,8 @@ export default function CheckPage() {
 
   const handleFillSample = () => {
     const sample = samplesQuery.data?.[0];
-    if (!sample) {
-      return;
-    }
-    setValues({ ...sample.values });
+    const sourceValues = sample ? sample.values : BUILT_IN_EXAMPLE_APPLICANT;
+    setValues(sanitizeInputs(sourceValues));
     setErrors([]);
     setSubmitStatusMessage(t('check.sampleLoaded'));
   };
@@ -116,7 +156,7 @@ export default function CheckPage() {
     }
 
     setSubmitStatusMessage(t('check.submitting'));
-    submitMutation.mutate(values);
+    submitMutation.mutate(sanitizeInputs(values));
   };
 
   const errorByName = new Map(errors.map((item) => [item.featureName, item.error]));
@@ -135,18 +175,16 @@ export default function CheckPage() {
         {submitStatusMessage}
       </div>
 
-      {samplesQuery.data && samplesQuery.data.length > 0 ? (
-        <div className="flex flex-wrap items-center gap-3 rounded-md border border-line bg-surface p-4">
-          <p className="flex-1 text-sm text-ink-muted">{t('check.samplePrompt')}</p>
-          <button
-            type="button"
-            onClick={handleFillSample}
-            className="inline-flex min-h-11 items-center rounded-md border border-line-strong bg-canvas px-4 py-2 text-sm font-semibold text-ink transition-colors hover:bg-surface"
-          >
-            {t('check.useSample')}
-          </button>
-        </div>
-      ) : null}
+      <div className="flex flex-wrap items-center gap-3 rounded-md border border-line bg-surface p-4">
+        <p className="flex-1 text-sm text-ink-muted">{t('check.exampleLabel')}</p>
+        <button
+          type="button"
+          onClick={handleFillSample}
+          className="inline-flex min-h-11 items-center rounded-md border border-line-strong bg-canvas px-4 py-2 text-sm font-semibold text-ink transition-colors hover:bg-surface"
+        >
+          {t('check.loadExample')}
+        </button>
+      </div>
 
       {schemaQuery.isLoading ? (
         <LoadingSkeleton lines={4} cards={2} />
