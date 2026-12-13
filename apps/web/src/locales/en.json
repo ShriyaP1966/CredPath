@@ -153,6 +153,8 @@
     "intro": "Enter the details below to see the decision and what could help next. Sensitive personal traits are never asked or used.",
     "samplePrompt": "Want to see how it works first? Load a sample applicant.",
     "useSample": "Use a sample applicant",
+    "loadExample": "Load example applicant",
+    "exampleLabel": "Example applicant (made-up, for demonstration)",
     "sampleLoaded": "Sample applicant details loaded into the form.",
     "schemaError": "We could not load the form fields right now.",
     "submit": "See decision report",
@@ -505,6 +507,66 @@
     },
     "has_guarantor": {
       "label": "Has a guarantor"
+    },
+    "LIMIT_BAL": {
+      "label": "Credit limit (NT$)"
+    },
+    "PAY_0": {
+      "label": "Repayment status, latest month (months past due)"
+    },
+    "PAY_2": {
+      "label": "Repayment status, 2 months ago"
+    },
+    "PAY_3": {
+      "label": "Repayment status, 3 months ago"
+    },
+    "PAY_4": {
+      "label": "Repayment status, 4 months ago"
+    },
+    "PAY_5": {
+      "label": "Repayment status, 5 months ago"
+    },
+    "PAY_6": {
+      "label": "Repayment status, 6 months ago"
+    },
+    "BILL_AMT1": {
+      "label": "Bill amount, latest month (NT$)"
+    },
+    "BILL_AMT2": {
+      "label": "Bill amount, 2 months ago (NT$)"
+    },
+    "BILL_AMT3": {
+      "label": "Bill amount, 3 months ago (NT$)"
+    },
+    "BILL_AMT4": {
+      "label": "Bill amount, 4 months ago (NT$)"
+    },
+    "BILL_AMT5": {
+      "label": "Bill amount, 5 months ago (NT$)"
+    },
+    "BILL_AMT6": {
+      "label": "Bill amount, 6 months ago (NT$)"
+    },
+    "PAY_AMT1": {
+      "label": "Payment amount, latest month (NT$)"
+    },
+    "PAY_AMT2": {
+      "label": "Payment amount, 2 months ago (NT$)"
+    },
+    "PAY_AMT3": {
+      "label": "Payment amount, 3 months ago (NT$)"
+    },
+    "PAY_AMT4": {
+      "label": "Payment amount, 4 months ago (NT$)"
+    },
+    "PAY_AMT5": {
+      "label": "Payment amount, 5 months ago (NT$)"
+    },
+    "PAY_AMT6": {
+      "label": "Payment amount, 6 months ago (NT$)"
+    },
+    "utilization": {
+      "label": "Credit utilization (bill divided by limit)"
     }
   },
   "error": {
