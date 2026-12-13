@@ -234,6 +234,7 @@
     },
     "review": {
       "title": "Ask for a human review",
+      "offlineNotice": "Live API connection required for What-If simulation and human review requests.",
       "defaultNote": "If something looks wrong or your situation has special context, a person can review this decision.",
       "cta": "Ask for a human review",
       "confirmed": "A human review has been requested for this decision.",
@@ -478,6 +479,23 @@
       "title": "Example applicants (demonstration)",
       "subtitle": "Nothing is saved in demo mode.",
       "modeBadge": "Demo mode",
+      "recordedBadge": "Recorded real output",
+      "provenanceModel": "Model {{model}}",
+      "provenanceBundle": "Bundle {{hash}}",
+      "provenanceConfig": "Config {{hash}}",
+      "provenanceDate": "Recorded {{date}}",
+      "recordedFeasible": {
+        "label": "Case 1: Feasible recourse path",
+        "summary": "Rejected with a high-warranty path to approval"
+      },
+      "recordedLowWarranty": {
+        "label": "Case 2: Low-warranty recourse",
+        "summary": "Rejected with paths below the minimum warranty threshold"
+      },
+      "recordedNoPath": {
+        "label": "Case 3: No feasible path",
+        "summary": "Rejected with no feasible recourse path within policy limits"
+      },
       "error": "Could not load the sample applicants right now.",
       "empty": "No sample applicants are available yet.",
       "open": "Open report",

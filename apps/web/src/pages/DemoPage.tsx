@@ -1,7 +1,10 @@
+import { useQuery } from '@tanstack/react-query';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { credPathApi } from '../api/client';
+import { loadRecordedDemo } from '../api/recordedDemo';
 import type { SampleApplicant } from '../api/types';
+import { RecordedOutputBadge } from '../components/ui/RecordedOutputBadge';
 
 const BUILT_IN_DEMO_APPLICANTS: SampleApplicant[] = [
   {
@@ -62,9 +65,23 @@ export default function DemoPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
 
+  const recordedDemoQuery = useQuery({
+    queryKey: ['recorded-demo'],
+    queryFn: loadRecordedDemo,
+  });
+
+  const recordedBundle = recordedDemoQuery.data ?? null;
+  const activeSamples = recordedBundle
+    ? recordedBundle.cases.map((item) => item.sample)
+    : BUILT_IN_DEMO_APPLICANTS;
+
   const openSample = async (index: number) => {
-    const sample = BUILT_IN_DEMO_APPLICANTS[index];
+    const sample = activeSamples[index];
     if (!sample) {
+      return;
+    }
+    if (recordedBundle && sample.decision_id) {
+      navigate(`/report/${encodeURIComponent(sample.decision_id)}`);
       return;
     }
     const created = await credPathApi.createDecision(sample.values);
@@ -92,15 +109,19 @@ export default function DemoPage() {
             <h2 id="demo-samples-heading" className="text-lg font-semibold text-ink">
               {t('demo.samples.title')}
             </h2>
-            <span className="inline-flex items-center rounded-pill border border-line-strong bg-canvas px-2.5 py-0.5 text-xs font-semibold text-ink-muted">
-              {t('demo.samples.modeBadge')}
-            </span>
+            {recordedBundle ? (
+              <RecordedOutputBadge metadata={recordedBundle.metadata} />
+            ) : (
+              <span className="inline-flex items-center rounded-pill border border-line-strong bg-canvas px-2.5 py-0.5 text-xs font-semibold text-ink-muted">
+                {t('demo.samples.modeBadge')}
+              </span>
+            )}
           </div>
           <p className="text-sm text-ink-muted">{t('demo.samples.subtitle')}</p>
         </div>
 
         <ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {BUILT_IN_DEMO_APPLICANTS.map((sample, index) => (
+          {activeSamples.map((sample, index) => (
             <li key={sample.id}>
               <button
                 type="button"

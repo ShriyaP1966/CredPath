@@ -3,9 +3,11 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { credPathApi } from '../api/client';
+import { loadRecordedDemo } from '../api/recordedDemo';
 import type { DecisionReport, FieldValue, RecoursePath, SchemaFeature } from '../api/types';
 import { StatusBadge } from '../components/status/StatusBadge';
 import { DataChart, type DataChartRow } from '../components/ui/DataChart';
+import { RecordedOutputBadge } from '../components/ui/RecordedOutputBadge';
 import { WarrantyBadge } from '../components/ui/WarrantyBadge';
 
 const WHAT_IF_DEBOUNCE_MS = 350;
@@ -138,6 +140,16 @@ export default function ReportPage() {
     enabled: Boolean(id),
   });
 
+  const recordedDemoQuery = useQuery({
+    queryKey: ['recorded-demo'],
+    queryFn: loadRecordedDemo,
+    enabled: Boolean(id) && reportQuery.isError,
+  });
+
+  const recordedBundle = recordedDemoQuery.data ?? null;
+  const recordedMatch = recordedBundle?.cases.find((item) => item.decision.id === id);
+  const isRecordedFallback = Boolean(reportQuery.isError && recordedMatch);
+
   const schemaQuery = useQuery({
     queryKey: ['schema'],
     queryFn: credPathApi.getSchema,
@@ -150,22 +162,22 @@ export default function ReportPage() {
   const [liveMessage, setLiveMessage] = useState<string>('');
   const debounceRef = useRef<number | undefined>(undefined);
 
-  const activeReport = reviewReport ?? whatIfReport ?? reportQuery.data;
+  const activeReport = reviewReport ?? whatIfReport ?? reportQuery.data ?? recordedMatch?.decision;
   const paths = activeReport?.recourse_paths ?? [];
   const { selected: selectedPath, selectedId: selectedPathId, setSelectedId } =
     useSelectedPath(paths);
 
   useEffect(() => {
-    if (reportQuery.data) {
-      setWhatIfValues(reportQuery.data.inputs);
-      const anyVerifying = reportQuery.data.recourse_paths.some(
+    if (activeReport) {
+      setWhatIfValues(activeReport.inputs);
+      const anyVerifying = activeReport.recourse_paths.some(
         (path) => path.verification_status === 'verifying',
       );
       if (anyVerifying) {
         setLiveMessage(t('report.progress.verifying'));
       }
     }
-  }, [reportQuery.data, t]);
+  }, [activeReport, t]);
 
   const whatIfMutation = useMutation({
     mutationFn: (overrides: Record<string, FieldValue>) => credPathApi.whatIfDecision(id, overrides),
@@ -226,7 +238,7 @@ export default function ReportPage() {
     return <ReportLoadingSkeleton />;
   }
 
-  if (reportQuery.isError || !activeReport) {
+  if ((reportQuery.isError && !isRecordedFallback && !recordedDemoQuery.isLoading) || !activeReport) {
     return (
       <div className="mx-auto max-w-2xl space-y-4 py-10">
         <div
@@ -427,6 +439,9 @@ export default function ReportPage() {
             >
               <div className="flex flex-wrap items-center gap-3">
                 <StatusBadge status={activeReport.status} />
+                {isRecordedFallback && recordedBundle ? (
+                  <RecordedOutputBadge metadata={recordedBundle.metadata} />
+                ) : null}
                 <h3 className="text-xl font-semibold text-ink">
                   {t(activeReport.summary_key, activeReport.summary_params ?? {})}
                 </h3>
@@ -586,8 +601,14 @@ export default function ReportPage() {
                       <p className="mt-1 text-sm text-ink-muted">
                         {t('report.whatIf.subtitle')}
                       </p>
+                      {isRecordedFallback ? (
+                        <p className="mt-2 text-xs font-medium text-status-review-fg">
+                          {t('report.review.offlineNotice')}
+                        </p>
+                      ) : null}
                     </div>
 
+                    <fieldset disabled={isRecordedFallback} className="disabled:opacity-60">
                     <ol className="space-y-4">
                       {selectedPath.steps.map((step, index) => {
                         const feature = schemaFeatures.get(step.feature);
@@ -622,6 +643,7 @@ export default function ReportPage() {
                         );
                       })}
                     </ol>
+                    </fieldset>
 
                     {selectedPath.steps.length > 0 ? (
                       <div className="rounded-control border border-line bg-canvas p-4">
@@ -642,6 +664,7 @@ export default function ReportPage() {
                             </li>
                           ))}
                         </ol>
+                    </fieldset>
                       </div>
                     ) : null}
 
@@ -709,7 +732,7 @@ export default function ReportPage() {
                     <div className="flex flex-col gap-3 border-t border-line pt-4 sm:flex-row">
                       <button
                         type="button"
-                        disabled={reviewMutation.isPending || activeReport.review_requested}
+                        disabled={isRecordedFallback || reviewMutation.isPending || activeReport.review_requested}
                         onClick={() => reviewMutation.mutate()}
                         className="inline-flex min-h-11 items-center justify-center rounded-control border border-line-strong bg-surface px-4 text-sm font-semibold text-ink hover:bg-canvas disabled:opacity-60 cp-no-print"
                       >
@@ -806,6 +829,7 @@ export default function ReportPage() {
                         </li>
                       ))}
                     </ol>
+                    </fieldset>
                   </div>
                   <div className="border-t border-line pt-3">
                     {path.verification_status === 'verifying' ? (
