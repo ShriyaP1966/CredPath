@@ -1,0 +1,215 @@
+{
+  "source": {
+    "report": "reports/report.md",
+    "dataset_id": "taiwan_default",
+    "bundle_version": "v1",
+    "bundle_hash": "02ab0b3d6d9588c72a095d952d664bc6fc5ec1cd4307897678db48c6ee7f1f0e",
+    "config_hash": "64c1a0c197a564d5206d9967c583cc4cd0c7008c8229b3a6e2ac726e8fdaee2b",
+    "seed": 20261212,
+    "test_rows": 6000
+  },
+  "charts": [
+    {
+      "id": "e1-validity",
+      "report_lines": "11-12, 14",
+      "title_key": "evidence.charts.e1Validity.title",
+      "summary_key": "evidence.charts.e1Validity.summary",
+      "methodology_key": "evidence.charts.e1Validity.methodology",
+      "unit_key": "evidence.units.share",
+      "sample_size": 40,
+      "params": { "gain": "+0.1046" },
+      "points": [
+        {
+          "label_key": "evidence.labels.credpath",
+          "value": 0.8773,
+          "ci_low": 0.8114,
+          "ci_high": 0.9376
+        },
+        {
+          "label_key": "evidence.labels.naive",
+          "value": 0.7727,
+          "ci_low": 0.6647,
+          "ci_high": 0.8659
+        }
+      ]
+    },
+    {
+      "id": "e1-path-found",
+      "report_lines": "11-12",
+      "title_key": "evidence.charts.e1PathFound.title",
+      "summary_key": "evidence.charts.e1PathFound.summary",
+      "methodology_key": "evidence.charts.e1PathFound.methodology",
+      "unit_key": "evidence.units.share",
+      "sample_size": 40,
+      "points": [
+        { "label_key": "evidence.labels.credpath", "value": 0.55 },
+        { "label_key": "evidence.labels.naive", "value": 0.55 }
+      ]
+    },
+    {
+      "id": "e1-cost",
+      "report_lines": "11-12",
+      "title_key": "evidence.charts.e1Cost.title",
+      "summary_key": "evidence.charts.e1Cost.summary",
+      "methodology_key": "evidence.charts.e1Cost.methodology",
+      "unit_key": "evidence.units.cost",
+      "sample_size": 40,
+      "points": [
+        { "label_key": "evidence.labels.credpath", "value": 0.2866 },
+        { "label_key": "evidence.labels.naive", "value": 0.102 }
+      ]
+    },
+    {
+      "id": "e1-steps",
+      "report_lines": "11-12",
+      "title_key": "evidence.charts.e1Steps.title",
+      "summary_key": "evidence.charts.e1Steps.summary",
+      "methodology_key": "evidence.charts.e1Steps.methodology",
+      "unit_key": "evidence.units.steps",
+      "sample_size": 40,
+      "points": [
+        { "label_key": "evidence.labels.credpath", "value": 1.6364 },
+        { "label_key": "evidence.labels.naive", "value": 1.2273 }
+      ]
+    },
+    {
+      "id": "e2-reliability-gate",
+      "report_lines": "18-20",
+      "title_key": "evidence.charts.e2Gate.title",
+      "summary_key": "evidence.charts.e2Gate.summary",
+      "methodology_key": "evidence.charts.e2Gate.methodology",
+      "unit_key": "evidence.units.errorRate",
+      "sample_size": 120,
+      "params": { "coverage": 0.9, "budget": 0.1 },
+      "points": [
+        {
+          "label_key": "evidence.labels.confidenceOnly",
+          "value": 0.1667,
+          "ci_low": 0.1081,
+          "ci_high": 0.2481
+        },
+        {
+          "label_key": "evidence.labels.confidencePlusExplanation",
+          "value": 0.1667,
+          "ci_low": 0.1081,
+          "ci_high": 0.2481
+        }
+      ]
+    },
+    {
+      "id": "e3-faithfulness",
+      "report_lines": "24-26",
+      "title_key": "evidence.charts.e3Faithfulness.title",
+      "summary_key": "evidence.charts.e3Faithfulness.summary",
+      "methodology_key": "evidence.charts.e3Faithfulness.methodology",
+      "unit_key": "evidence.units.riskChange",
+      "sample_size": 80,
+      "params": { "advantage": "+0.0732" },
+      "points": [
+        {
+          "label_key": "evidence.labels.topMasked",
+          "value": 0.1364,
+          "ci_low": 0.1003,
+          "ci_high": 0.1749
+        },
+        {
+          "label_key": "evidence.labels.randomMasked",
+          "value": 0.0632,
+          "ci_low": 0.0446,
+          "ci_high": 0.0858
+        }
+      ]
+    },
+    {
+      "id": "e4-fast-path",
+      "report_lines": "30",
+      "title_key": "evidence.charts.e4Fast.title",
+      "summary_key": "evidence.charts.e4Fast.summary",
+      "methodology_key": "evidence.charts.e4Fast.methodology",
+      "unit_key": "evidence.units.ms",
+      "sample_size": 30,
+      "points": [
+        { "label_key": "evidence.labels.p50", "value": 171.26 },
+        { "label_key": "evidence.labels.p95", "value": 197.35 }
+      ]
+    },
+    {
+      "id": "e4-slow-path",
+      "report_lines": "31",
+      "title_key": "evidence.charts.e4Slow.title",
+      "summary_key": "evidence.charts.e4Slow.summary",
+      "methodology_key": "evidence.charts.e4Slow.methodology",
+      "unit_key": "evidence.units.ms",
+      "sample_size": 15,
+      "points": [
+        { "label_key": "evidence.labels.p50", "value": 188.86 },
+        { "label_key": "evidence.labels.p95", "value": 736.71 }
+      ]
+    },
+    {
+      "id": "e4-memory",
+      "report_lines": "32",
+      "title_key": "evidence.charts.e4Memory.title",
+      "summary_key": "evidence.charts.e4Memory.summary",
+      "methodology_key": "evidence.charts.e4Memory.methodology",
+      "unit_key": "evidence.units.mib",
+      "points": [{ "label_key": "evidence.labels.peakMemory", "value": 227.39 }]
+    },
+    {
+      "id": "e5-disparate-impact",
+      "report_lines": "38-41",
+      "title_key": "evidence.charts.e5Impact.title",
+      "summary_key": "evidence.charts.e5Impact.summary",
+      "methodology_key": "evidence.charts.e5Impact.methodology",
+      "unit_key": "evidence.units.ratio",
+      "points": [
+        { "label_key": "evidence.labels.sex", "value": 0.9507 },
+        { "label_key": "evidence.labels.education", "value": 0.7841 },
+        { "label_key": "evidence.labels.marriage", "value": 0.9616 },
+        { "label_key": "evidence.labels.age", "value": 0.9453 }
+      ]
+    },
+    {
+      "id": "e5-equal-opportunity-gap",
+      "report_lines": "38-41",
+      "title_key": "evidence.charts.e5Opportunity.title",
+      "summary_key": "evidence.charts.e5Opportunity.summary",
+      "methodology_key": "evidence.charts.e5Opportunity.methodology",
+      "unit_key": "evidence.units.gap",
+      "points": [
+        { "label_key": "evidence.labels.sex", "value": 0.0158 },
+        { "label_key": "evidence.labels.education", "value": 0.1165 },
+        { "label_key": "evidence.labels.marriage", "value": 0.0135 },
+        { "label_key": "evidence.labels.age", "value": 0.0291 }
+      ]
+    },
+    {
+      "id": "e5-recourse-gap",
+      "report_lines": "38-41",
+      "title_key": "evidence.charts.e5Recourse.title",
+      "summary_key": "evidence.charts.e5Recourse.summary",
+      "methodology_key": "evidence.charts.e5Recourse.methodology",
+      "unit_key": "evidence.units.gap",
+      "points": [
+        { "label_key": "evidence.labels.sex", "value": 0.2 },
+        { "label_key": "evidence.labels.education", "value": 0.5556 },
+        { "label_key": "evidence.labels.marriage", "value": 0.1333 },
+        { "label_key": "evidence.labels.age", "value": 0.1333 }
+      ]
+    },
+    {
+      "id": "e5-effort-gap",
+      "report_lines": "38-41",
+      "title_key": "evidence.charts.e5Effort.title",
+      "summary_key": "evidence.charts.e5Effort.summary",
+      "methodology_key": "evidence.charts.e5Effort.methodology",
+      "unit_key": "evidence.units.gap",
+      "points": [
+        { "label_key": "evidence.labels.sex", "value": 0.204 },
+        { "label_key": "evidence.labels.education", "value": 0.1536 },
+        { "label_key": "evidence.labels.marriage", "value": 0.0518 },
+        { "label_key": "evidence.labels.age", "value": 0.018 }
+      ]
+    }
+  ]
+}

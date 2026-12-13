@@ -1,32 +1,47 @@
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { credPathApi } from '../api/client';
 import { Accordion } from '../components/ui/Accordion';
 import { DataChart, type DataChartRow } from '../components/ui/DataChart';
 import { LoadingSkeleton } from '../components/ui/LoadingSkeleton';
+import type { EvidenceData } from '../data/evidence';
+
+/**
+ * The evidence ships with the app as a static file of real evaluation numbers (copied from the
+ * evaluation report), so this page makes no network request. It is loaded as its own chunk.
+ */
+async function loadEvidence(): Promise<EvidenceData> {
+  const module = await import('../data/evidence.json');
+  return module.default;
+}
 
 export default function EvidencePage() {
   const { t } = useTranslation();
 
   const evidenceQuery = useQuery({
-    queryKey: ['evidence'],
-    queryFn: credPathApi.getEvidence,
+    queryKey: ['evidence-static'],
+    queryFn: loadEvidence,
+    staleTime: Infinity,
   });
 
-  const charts = evidenceQuery.data?.charts ?? [];
+  const data = evidenceQuery.data;
+  const charts = data?.charts ?? [];
   const chartItems = charts.map((chart) => {
     const rows: DataChartRow[] = chart.points.map((point) => {
+      // Numbers are shown exactly as they appear in the report, never re-rounded.
       const ciText =
         point.ci_low !== undefined && point.ci_high !== undefined
-          ? ` [${point.ci_low.toFixed(2)}, ${point.ci_high.toFixed(2)}]`
+          ? ` [${point.ci_low}, ${point.ci_high}]`
           : '';
       return {
         id: `${chart.id}-${point.label_key}`,
         label: t(point.label_key),
         value: point.value,
-        formattedValue: `${point.value.toFixed(2)}${ciText}`,
+        formattedValue: `${point.value}${ciText}`,
         tone: 'neutral',
-        detail: t('evidence.sampleSize', { n: chart.sample_size }),
+        detail:
+          chart.sample_size === undefined
+            ? t('evidence.sampleSizeNone')
+            : t('evidence.sampleSize', { n: chart.sample_size }),
       };
     });
     return { chart, rows };
@@ -40,6 +55,16 @@ export default function EvidencePage() {
         </p>
         <h1 className="text-3xl font-bold tracking-[-0.025em] text-ink">{t('evidence.title')}</h1>
         <p className="max-w-2xl text-base text-ink-muted">{t('evidence.intro')}</p>
+        {data ? (
+          <p className="max-w-2xl text-sm text-ink-muted">
+            {t('evidence.provenance', {
+              dataset: data.source.dataset_id,
+              version: data.source.bundle_version,
+              seed: data.source.seed,
+              testRows: data.source.test_rows,
+            })}
+          </p>
+        ) : null}
       </header>
 
       {evidenceQuery.isLoading ? (
@@ -67,7 +92,7 @@ export default function EvidencePage() {
             <div key={chart.id} className="space-y-3">
               <DataChart
                 title={t(chart.title_key)}
-                summary={t(chart.summary_key, { n: chart.sample_size })}
+                summary={t(chart.summary_key, { n: chart.sample_size, ...chart.params })}
                 caption={t('evidence.tableCaption', { title: t(chart.title_key) })}
                 valueColumnLabel={t(chart.unit_key)}
                 detailColumnLabel={t('evidence.sampleSizeHeader')}

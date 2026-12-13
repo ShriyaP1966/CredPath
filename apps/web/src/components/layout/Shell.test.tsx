@@ -32,7 +32,7 @@ describe('application shell', () => {
     expect(screen.getByRole('banner')).toBeInTheDocument();
     expect(screen.getByRole('navigation', { name: 'Primary navigation' })).toBeInTheDocument();
     expect(screen.getByRole('contentinfo')).toHaveTextContent(
-      'Public/synthetic data, demonstration only.',
+      'Public UCI Taiwan credit-card default dataset, demonstration only.',
     );
   });
 
