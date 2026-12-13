@@ -1,35 +1,70 @@
-import { useQueries, useQuery } from '@tanstack/react-query';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { credPathApi } from '../api/client';
-import { StatusBadge } from '../components/status/StatusBadge';
-import { LoadingSkeleton } from '../components/ui/LoadingSkeleton';
+import type { SampleApplicant } from '../api/types';
+
+const BUILT_IN_DEMO_APPLICANTS: SampleApplicant[] = [
+  {
+    id: 'demo-example-1',
+    label_key: 'demo.samples.exampleOne.label',
+    summary_key: 'demo.samples.exampleOne.summary',
+    values: {
+      LIMIT_BAL: 50000,
+      PAY_0: 2,
+      PAY_2: 0,
+      PAY_3: 0,
+      PAY_4: 0,
+      PAY_5: 0,
+      PAY_6: 0,
+      BILL_AMT1: 45000,
+      BILL_AMT2: 42000,
+      BILL_AMT3: 39000,
+      BILL_AMT4: 35000,
+      BILL_AMT5: 30000,
+      BILL_AMT6: 25000,
+      PAY_AMT1: 1500,
+      PAY_AMT2: 2000,
+      PAY_AMT3: 2000,
+      PAY_AMT4: 2000,
+      PAY_AMT5: 2000,
+      PAY_AMT6: 2000,
+    },
+  },
+  {
+    id: 'demo-example-2',
+    label_key: 'demo.samples.exampleTwo.label',
+    summary_key: 'demo.samples.exampleTwo.summary',
+    values: {
+      LIMIT_BAL: 200000,
+      PAY_0: 0,
+      PAY_2: 0,
+      PAY_3: 0,
+      PAY_4: 0,
+      PAY_5: 0,
+      PAY_6: 0,
+      BILL_AMT1: 30000,
+      BILL_AMT2: 28000,
+      BILL_AMT3: 26000,
+      BILL_AMT4: 24000,
+      BILL_AMT5: 22000,
+      BILL_AMT6: 20000,
+      PAY_AMT1: 10000,
+      PAY_AMT2: 10000,
+      PAY_AMT3: 10000,
+      PAY_AMT4: 10000,
+      PAY_AMT5: 10000,
+      PAY_AMT6: 10000,
+    },
+  },
+];
 
 export default function DemoPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
 
-  const samplesQuery = useQuery({
-    queryKey: ['samples'],
-    queryFn: credPathApi.getSamples,
-  });
-
-  const samples = samplesQuery.data ?? [];
-  const decisionQueries = useQueries({
-    queries: samples.map((sample) => ({
-      queryKey: ['decision', sample.decision_id],
-      queryFn: () => credPathApi.getDecision(sample.decision_id!),
-      enabled: Boolean(sample.decision_id),
-    })),
-  });
-
   const openSample = async (index: number) => {
-    const sample = samples[index];
+    const sample = BUILT_IN_DEMO_APPLICANTS[index];
     if (!sample) {
-      return;
-    }
-    if (sample.decision_id) {
-      navigate(`/report/${encodeURIComponent(sample.decision_id)}`);
       return;
     }
     const created = await credPathApi.createDecision(sample.values);
@@ -53,56 +88,38 @@ export default function DemoPage() {
         className="rounded-card border border-line bg-surface p-5 shadow-card sm:p-6"
       >
         <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">
-          <h2 id="demo-samples-heading" className="text-lg font-semibold text-ink">
-            {t('demo.samples.title')}
-          </h2>
+          <div className="flex flex-wrap items-center gap-2">
+            <h2 id="demo-samples-heading" className="text-lg font-semibold text-ink">
+              {t('demo.samples.title')}
+            </h2>
+            <span className="inline-flex items-center rounded-pill border border-line-strong bg-canvas px-2.5 py-0.5 text-xs font-semibold text-ink-muted">
+              {t('demo.samples.modeBadge')}
+            </span>
+          </div>
           <p className="text-sm text-ink-muted">{t('demo.samples.subtitle')}</p>
         </div>
 
-        {samplesQuery.isLoading ? (
-          <LoadingSkeleton lines={2} cards={2} className="mt-4" />
-        ) : samplesQuery.isError ? (
-          <div role="alert" className="mt-4 space-y-3">
-            <p className="text-sm text-ink-muted">{t('demo.samples.error')}</p>
-            <button
-              type="button"
-              onClick={() => {
-                void samplesQuery.refetch();
-              }}
-              className="inline-flex min-h-11 items-center rounded-control border border-line-strong bg-surface px-4 text-sm font-semibold text-ink hover:bg-canvas"
-            >
-              {t('common.retry')}
-            </button>
-          </div>
-        ) : samples.length === 0 ? (
-          <p className="mt-4 text-sm text-ink-muted">{t('demo.samples.empty')}</p>
-        ) : (
-          <ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {samples.map((sample, index) => {
-              const decision = decisionQueries[index]?.data;
-              return (
-                <li key={sample.id}>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      void openSample(index);
-                    }}
-                    className="flex min-h-11 w-full flex-col items-start gap-2 rounded-control border border-line bg-canvas p-4 text-left transition-colors hover:border-brand hover:bg-mint-soft"
-                  >
-                    <span className="font-display text-base font-semibold text-ink">
-                      {t(sample.label_key)}
-                    </span>
-                    {decision ? <StatusBadge status={decision.status} /> : null}
-                    <span className="text-sm text-ink-muted">{t(sample.summary_key)}</span>
-                    <span className="text-sm font-semibold text-brand">
-                      {t('demo.samples.open')}
-                    </span>
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
-        )}
+        <ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {BUILT_IN_DEMO_APPLICANTS.map((sample, index) => (
+            <li key={sample.id}>
+              <button
+                type="button"
+                onClick={() => {
+                  void openSample(index);
+                }}
+                className="flex min-h-11 w-full flex-col items-start gap-2 rounded-control border border-line bg-canvas p-4 text-left transition-colors hover:border-brand hover:bg-mint-soft"
+              >
+                <span className="font-display text-base font-semibold text-ink">
+                  {t(sample.label_key)}
+                </span>
+                <span className="text-sm text-ink-muted">{t(sample.summary_key)}</span>
+                <span className="text-sm font-semibold text-brand">
+                  {t('demo.samples.open')}
+                </span>
+              </button>
+            </li>
+          ))}
+        </ul>
       </section>
 
       <div className="grid gap-4 md:grid-cols-2">

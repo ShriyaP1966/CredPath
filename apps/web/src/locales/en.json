@@ -475,11 +475,20 @@
     "title": "Try a sample applicant",
     "intro": "Choose a public or synthetic applicant to see the full decision, the plain-language reasons, and the tested path forward.",
     "samples": {
-      "title": "Try a sample applicant",
+      "title": "Example applicants (demonstration)",
       "subtitle": "Nothing is saved in demo mode.",
+      "modeBadge": "Demo mode",
       "error": "Could not load the sample applicants right now.",
       "empty": "No sample applicants are available yet.",
-      "open": "Open report"
+      "open": "Open report",
+      "exampleOne": {
+        "label": "High utilization applicant",
+        "summary": "Made-up example with high balance relative to credit limit"
+      },
+      "exampleTwo": {
+        "label": "Low utilization applicant",
+        "summary": "Made-up example with lower balance and steady payments"
+      }
     },
     "how": {
       "title": "What happens next",
