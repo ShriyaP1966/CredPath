@@ -54,7 +54,7 @@ export const credPathApi = {
   createDecision: (inputs: Record<string, FieldValue>) =>
     requestJson<DecisionReport>('/v1/decisions', {
       method: 'POST',
-      body: JSON.stringify({ inputs }),
+      body: JSON.stringify(inputs),
     }),
 
   getDecision: (id: string, apiKey?: string) =>
