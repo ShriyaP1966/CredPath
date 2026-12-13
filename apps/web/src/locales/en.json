@@ -417,7 +417,102 @@
     "sampleSize": "n = {{n}}",
     "sampleSizeHeader": "Sample size",
     "tableCaption": "Data table for {{title}}",
-    "howMeasured": "How this was measured"
+    "howMeasured": "How this was measured",
+    "sampleSizeNone": "Not reported",
+    "provenance": "Evaluated on the {{dataset}} {{version}} bundle (public UCI Taiwan credit-card default dataset): seed {{seed}}, {{testRows}} test rows. One evaluation run; intervals are shown wherever the report gives them. Some figures are small samples, so read them as indications, not settled results.",
+    "units": {
+      "share": "Share (0 to 1)",
+      "cost": "Path cost score",
+      "steps": "Mean features changed",
+      "errorRate": "Error rate",
+      "riskChange": "Mean absolute change in risk",
+      "ms": "Milliseconds",
+      "mib": "MiB",
+      "ratio": "Ratio",
+      "gap": "Gap"
+    },
+    "labels": {
+      "credpath": "CredPath (warranty-aware)",
+      "naive": "Naive nearest-boundary baseline",
+      "confidenceOnly": "Confidence only",
+      "confidencePlusExplanation": "Confidence plus explanation signals",
+      "topMasked": "Top 5 attributed features masked",
+      "randomMasked": "5 random features masked",
+      "p50": "Median (p50)",
+      "p95": "95th percentile (p95)",
+      "peakMemory": "Peak memory of the evaluation process",
+      "sex": "Sex",
+      "education": "Education",
+      "marriage": "Marital status",
+      "age": "Age"
+    },
+    "charts": {
+      "e1Validity": {
+        "title": "Validity after a model update",
+        "summary": "Over {{n}} sampled rejected applicants, CredPath's measured validity is higher than the naive baseline's (difference {{gain}}), but the 95% intervals overlap, so this is not proven. Validity is the share of separate evaluation models that approve the applicant after the path is applied.",
+        "methodology": "Rejected applicants are sampled from the test split with a fixed seed. For each, the best path from each method is applied and scored by a separate evaluation ensemble that was not used to compute the warranty. Validity is the share of those models that approve, averaged over the applicants for whom a path was found. The naive baseline is the nearest-boundary search with no safety margin. Intervals are bootstrap 95% intervals."
+      },
+      "e1PathFound": {
+        "title": "How often a path was found",
+        "summary": "Both methods found a path for the same share of the {{n}} sampled applicants. The validity figures are measured only where a path was found.",
+        "methodology": "The share of sampled rejected applicants for whom each method returned at least one path. No interval is reported for this figure."
+      },
+      "e1Cost": {
+        "title": "Cost of the best path",
+        "summary": "The naive baseline's paths cost less than CredPath's. The warranty-aware search asks for more of the applicant.",
+        "methodology": "Median cost of the first path, over the sampled applicants for whom a path was found. Cost is the schema-weighted effort of the changes, so it is a relative score, not money."
+      },
+      "e1Steps": {
+        "title": "Features changed per path",
+        "summary": "CredPath's paths change more features on average than the naive baseline's.",
+        "methodology": "Mean number of features changed in the first path, over the sampled applicants for whom a path was found."
+      },
+      "e2Gate": {
+        "title": "Reliability gate: errors among automatic decisions",
+        "summary": "At {{coverage}} auto-decided coverage (review budget {{budget}}), the error rate is identical with and without the explanation signals. In this run the reliability gate made no difference.",
+        "methodology": "A sample of test rows is ranked by each score. The rows with the lowest scores, up to the review budget, go to a person; the rest are decided automatically. The error rate is the share of those automatic decisions that disagree with the recorded outcome. Intervals are Wilson 95% intervals."
+      },
+      "e3Faithfulness": {
+        "title": "Do the explanations point at features the model uses?",
+        "summary": "Masking the model's top-attributed features changed the predicted risk by {{advantage}} more, on average, than masking the same number of random features (n = {{n}}). The intervals do not overlap.",
+        "methodology": "Deletion test: for each sampled test row, the features with the largest attributions (or the same number of randomly chosen features) are replaced by a typical value from the background data, and the absolute change in the model's risk is averaged. Intervals are bootstrap 95% intervals."
+      },
+      "e4Fast": {
+        "title": "Speed: score and explain one applicant",
+        "summary": "Time to score one applicant and compute the explanation, in {{n}} runs.",
+        "methodology": "Each run times the model prediction plus the explanation for one test row, in-process, on the machine that produced the report. It does not include network time."
+      },
+      "e4Slow": {
+        "title": "Speed: find verified recourse paths",
+        "summary": "Time to find recourse paths with warranty, in {{n}} runs. The 95th percentile is far above the median, and with only {{n}} runs it is a rough figure.",
+        "methodology": "Each run times the full recourse search with warranty for one rejected test row, in-process, on the machine that produced the report. It does not include network time."
+      },
+      "e4Memory": {
+        "title": "Memory",
+        "summary": "Peak memory of the evaluation process. The report does not give a sample size for this figure.",
+        "methodology": "Peak resident memory of the process that ran the evaluation, in MiB. It is not the memory of a deployed service."
+      },
+      "e5Impact": {
+        "title": "Audit: approval-rate ratio between groups",
+        "summary": "Audit finding: EDUCATION has the lowest ratio of the four protected attributes and needs investigation. This audit measures disparities; it does not make the model fair, and nothing here says the model is fair.",
+        "methodology": "For each protected attribute, the lowest group approval rate divided by the highest, using groups large enough to be reported. Protected attributes are used only in this audit, never as model inputs. The report gives no sample sizes or intervals for this table."
+      },
+      "e5Opportunity": {
+        "title": "Audit: equal-opportunity gap",
+        "summary": "The gap between the highest and lowest group rate at which applicants who did not default were approved. Lower means groups are treated more alike on this measure; it is a measurement, not a verdict.",
+        "methodology": "Among test rows whose recorded outcome was no default, the approval rate per group; the gap is the highest minus the lowest, using groups large enough to be reported. The report gives no sample sizes or intervals for this table."
+      },
+      "e5Recourse": {
+        "title": "Audit: gap in feasible recourse",
+        "summary": "The gap between groups in the share of audited rejected applicants who were offered a feasible path. EDUCATION shows the widest gap and needs investigation.",
+        "methodology": "A capped, seeded sample of rejected applicants per group is run through the recourse search; the share with a feasible path is compared across groups. The gap is the highest minus the lowest. The report gives no sample sizes or intervals for this table."
+      },
+      "e5Effort": {
+        "title": "Audit: gap in recourse effort",
+        "summary": "The gap between groups in the median cost of the first path offered. It is a relative score, not money.",
+        "methodology": "Median cost of the first path per group among the audited rejected applicants; the gap is the highest minus the lowest. The report gives no sample sizes or intervals for this table."
+      }
+    }
   },
   "path": {
     "step": {
