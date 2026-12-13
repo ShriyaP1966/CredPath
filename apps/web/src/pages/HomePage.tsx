@@ -3,7 +3,6 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { credPathApi } from '../api/client';
 import { CREDPATH_STATUSES, type CredPathStatus } from '../domain/status';
-import { DEMO_FEASIBLE_REPORT } from '../data/demoSample';
 import { StatusBadge } from '../components/status/StatusBadge';
 import { LoadingSkeleton } from '../components/ui/LoadingSkeleton';
 import { WarrantyBadge } from '../components/ui/WarrantyBadge';
@@ -40,7 +39,7 @@ export function HomePage() {
     !samplesQuery.isLoading &&
     !previewQuery.isLoading &&
     (samplesQuery.isError || previewQuery.isError || !previewQuery.data);
-  const activePreview = previewQuery.data ?? (isUsingDemoFallback ? DEMO_FEASIBLE_REPORT : undefined);
+  const activePreview = previewQuery.data;
   const previewPath = activePreview?.recourse_paths[0];
   const warrantyPercent = previewPath ? Math.round(previewPath.warranty_score * 100) : undefined;
   const warrantyLow =

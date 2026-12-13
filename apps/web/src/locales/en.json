@@ -580,5 +580,18 @@
         }
       }
     }
+  },
+  "explanation": {
+    "reason": {
+      "low_seed_stability": "Explanation varied across random seeds",
+      "low_method_agreement": "Explanation methods disagreed on top factors",
+      "low_ensemble_stability": "Explanation was unstable across the model ensemble"
+    }
+  },
+  "service": {
+    "not_ready": "Decision service is not ready yet. Please try again shortly."
+  },
+  "schema": {
+    "not_available": "Applicant schema is currently unavailable."
   }
 }
