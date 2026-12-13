@@ -72,3 +72,4 @@ __pycache__/
 
 
 
+!apps/web/src/data/recorded-demo.json
